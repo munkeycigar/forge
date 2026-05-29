@@ -273,3 +273,60 @@ Add tenant-scoped assisted upgrade detection, diff previews, and explicit agent 
 - Commit attempt: `git add API.md PLAN.md HANDOFF.md backend/agents/services/upgrades.py backend/agents/serializers.py backend/agents/views.py backend/tests/test_assisted_upgrades.py docs/features/assisted-upgrades.md docs/CHANGELOG.md && git commit -m "feat: add assisted resource upgrades"`
   failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
   `.git/index.lock` is not present.
+
+---
+
+# Plan - Implement CLI-Backed AI Authoring
+
+## Goal
+Add tenant-scoped AI authoring jobs that call configured host-authenticated CLI providers for draft-agent generation and resource expansion.
+
+## Checklist
+- [x] Confirm Task 7 requirements against the existing agent/resource/versioning implementation.
+- [x] Write AI authoring provider, service, and endpoint tests before production code and capture the red-run result.
+- [x] Add the `ai_authoring` app model and migration for UUID-backed job records.
+- [x] Add the CLI provider with `start_new_session=True` and structured JSON error handling.
+- [x] Add services that persist generate-agent job results and create new resource versions only after valid expand-resource output.
+- [x] Add serializers, tenant-filtered API views, settings, and URL registration.
+- [x] Update API and human-facing docs for the implemented AI authoring payloads and configuration.
+- [x] Run integration checks for related agent/resource/API references.
+- [x] Run available verification and record any dependency or sandbox blockers.
+- [x] Append a `HANDOFF.md` section for this task.
+- [ ] Commit the AI authoring implementation if Git metadata writes are available.
+
+## Out of scope
+- Frontend AI authoring panels, Redux state, and API client wiring.
+- Asynchronous worker queues or background job processing beyond synchronous job execution in the request.
+- Agent execution, tool invocation, or automatic publishing of generated draft agents.
+- Organization-specific LLM credentials; this task uses host-authenticated CLI commands only.
+
+## Verification Notes
+
+- Red test command before implementation: `cd backend && python -m pytest tests/test_ai_authoring.py -q`
+  failed because this host has no `python` executable on `PATH`.
+- Python 3 pytest fallback before implementation: `cd backend && python3 -m pytest tests/test_ai_authoring.py -q`
+  failed because system Python has no `pytest` module installed.
+- Minimal red import check before implementation: `cd backend && PYTHONPATH=. python3 -c 'import ai_authoring'`
+  failed with `ModuleNotFoundError: No module named 'ai_authoring'`.
+- Acceptance test command after implementation: `cd backend && python -m pytest tests/test_ai_authoring.py tests/test_assisted_upgrades.py -q`
+  is blocked because this host has no `python` executable on `PATH`.
+- Python 3 pytest fallback after implementation is blocked because system Python
+  has no `pytest` module installed.
+- Runtime Django checks are blocked locally because `python3 manage.py check`
+  and `python3 manage.py makemigrations ai_authoring --check --dry-run` both fail
+  with `ModuleNotFoundError: No module named 'django'`.
+- Static syntax check passed with a writable bytecode cache:
+  `cd backend && PYTHONPYCACHEPREFIX=/private/tmp/forge-pycache python3 -m compileall -q .`.
+- Provider-specific manual check passed: `cd backend && PYTHONPATH=. python3 - <<'PY' ...`
+  verified `CliProvider` passes `start_new_session=True` to `subprocess.run`
+  and raises `CliProviderError` for malformed JSON.
+- TOML parse check passed for `backend/pyproject.toml` using `/opt/homebrew/bin/python3`.
+- Line-length scan passed for touched Python files.
+- Whitespace check passed: `git diff --check`.
+- Integration search completed with
+  `rg -n "ai_authoring|AiAuthoring|generate-agent|expand-resource|AI_CLI|ai/jobs|AI authoring|ResourceVersion|create_resource_version" backend API.md ARCHITECTURE.md docs implementation-plans/2026-05-29-forge-v1.md`;
+  generated resource versions reuse the existing immutable resource-version path,
+  and no other implemented feature needs to react to AI jobs in this backend-only slice.
+- Commit attempt: `git add API.md ARCHITECTURE.md PLAN.md HANDOFF.md backend/pyproject.toml backend/forge/settings.py backend/forge/urls.py backend/ai_authoring backend/tests/test_ai_authoring.py docs/README.md docs/architecture.md docs/features/ai-authoring.md docs/CHANGELOG.md && git commit -m "feat: add cli-backed ai authoring"`
+  failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
+  `.git/index.lock` is not present.

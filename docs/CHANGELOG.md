@@ -2,6 +2,8 @@
 
 ## 2026-05-29
 
+- Add CLI-backed AI authoring jobs for draft-agent generation and resource
+  expansion.
 - Add assisted upgrade APIs for outdated pin detection, diff previews, and
   explicit resource-version pin updates.
 - Add agent manifest APIs, exact resource-version pins, deterministic prompt

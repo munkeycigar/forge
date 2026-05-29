@@ -6,13 +6,30 @@ host-authenticated CLI providers.
 ## User Workflow
 
 Users describe the agent they want or request an expansion for a specific
-resource. Forge validates AI output before saving draft manifests or new
+resource. Forge validates AI output before saving draft-agent job results or new
 resource versions.
+
+`POST /api/ai/generate-agent/` accepts an organization ID and intent. It returns
+an AI job whose successful result contains draft-agent JSON from the configured
+CLI provider.
+
+`POST /api/ai/expand-resource/` accepts a resource ID and instruction. It
+returns an AI job and, on success, creates a new immutable resource version with
+the proposed expanded body.
 
 ## Safety
 
 AI jobs must not mutate existing immutable versions. Failed, malformed, or
 timed-out runs return user-visible errors and leave existing data unchanged.
+
+The backend invokes the configured CLI with `start_new_session=True` so Django
+development-server signal handlers cannot interfere with subprocess output.
+
+## Configuration
+
+- `AI_CLI_COMMAND`: command line for a host-authenticated provider, split with
+  shell-style quoting.
+- `AI_CLI_TIMEOUT_SECONDS`: subprocess timeout in seconds. Defaults to `90`.
 
 ## Relevant API Routes
 

@@ -32,6 +32,8 @@ does not execute generated agents or invoke attached tools.
   and API views
 - `backend/agents/` - agent manifest models, exact resource pins, compiled
   prompt snapshots, compiler service, serializers, and API views
+- `backend/ai_authoring/` - CLI provider, AI job model, services, serializers,
+  and API views for draft-agent generation and resource expansion
 - `frontend/` - Next.js application, builder UI, API client, Redux store, and theme
 - `docs/` - human-facing documentation
 - `docs/features/` - user and maintainer docs for each feature epic

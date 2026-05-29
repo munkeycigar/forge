@@ -24,10 +24,17 @@ Start the backend and PostgreSQL services:
 docker compose up --build
 ```
 
-Backend API routes are served under `/api/`. The current backend exposes
-`GET /api/health/`, `GET /api/tenancy/context/`, and tenant-filtered resource
-library routes under `/api/library/resources/`. The frontend builder will be
-served by the Next.js app at `/builder` after the frontend scaffold lands.
+Backend API routes are served under `/api/`. The current backend exposes health,
+tenancy, resource library, agent manifest/compiler, assisted upgrade, and AI
+authoring routes. The frontend builder will be served by the Next.js app at
+`/builder` after the frontend scaffold lands.
+
+Configure AI authoring with a host-authenticated CLI command:
+
+```bash
+AI_CLI_COMMAND='claude -p'
+AI_CLI_TIMEOUT_SECONDS=90
+```
 
 Run backend checks from the `backend/` directory after installing dev
 dependencies:

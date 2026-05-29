@@ -6,6 +6,7 @@ from rest_framework.routers import DefaultRouter
 
 from accounts.views import TenancyContextView
 from agents.views import AgentViewSet
+from ai_authoring.views import AiAuthoringJobDetailView, ExpandResourceView, GenerateAgentView
 from core.api import health
 from library.views import ResourceViewSet
 
@@ -17,5 +18,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/health/", health, name="health"),
     path("api/tenancy/context/", TenancyContextView.as_view(), name="tenancy-context"),
+    path("api/ai/generate-agent/", GenerateAgentView.as_view(), name="ai-generate-agent"),
+    path("api/ai/expand-resource/", ExpandResourceView.as_view(), name="ai-expand-resource"),
+    path("api/ai/jobs/<uuid:pk>/", AiAuthoringJobDetailView.as_view(), name="ai-job-detail"),
     path("api/", include(router.urls)),
 ]

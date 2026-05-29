@@ -24,6 +24,10 @@ The `agents` app stores agent manifests, exact `ResourceVersion` pins, and
 compiled prompt snapshots. Its compiler resolves only saved pins, orders them
 deterministically, and records the source version IDs used for each snapshot.
 
+The `ai_authoring` app stores AI job records and shells out to configured local
+CLI providers. It validates provider JSON before saving draft-agent results or
+creating proposed resource versions.
+
 Service logic belongs in service modules so serializers and views stay thin.
 Every service that touches tenant-owned data receives the acting user and rejects
 cross-tenant operations at the source.
@@ -50,6 +54,9 @@ AI authoring endpoints create jobs that call host-authenticated CLIs through
 Django subprocesses. Calls must use `start_new_session=True`. CLI output is
 parsed and validated into structured resources and manifests before anything is
 saved.
+
+Set `AI_CLI_COMMAND` to the local authenticated CLI invocation and
+`AI_CLI_TIMEOUT_SECONDS` to control subprocess timeouts.
 
 ## Documentation
 

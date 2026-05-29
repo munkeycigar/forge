@@ -224,7 +224,7 @@ It returns the updated pins:
 {
   "id": "uuid",
   "type": "generate_agent",
-  "status": "queued",
+  "status": "succeeded",
   "input": {},
   "result": null,
   "error": null,
@@ -233,7 +233,46 @@ It returns the updated pins:
 }
 ```
 
-`status` is one of `queued`, `running`, `succeeded`, or `failed`.
+`type` is one of `generate_agent` or `expand_resource`. `status` is one of
+`queued`, `running`, `succeeded`, or `failed`.
+
+`POST /api/ai/generate-agent/` accepts:
+
+```json
+{
+  "organization": "uuid",
+  "intent": "Review pull requests for correctness and missing tests."
+}
+```
+
+It calls the configured host-authenticated CLI provider and returns a completed
+AI job. On success, `result` contains the validated draft-agent JSON returned by
+the provider, including string `title`, `role`, and `instructions` fields plus a
+`resources` list.
+
+`POST /api/ai/expand-resource/` accepts:
+
+```json
+{
+  "resource": "uuid",
+  "instruction": "Add test-review guidance."
+}
+```
+
+It calls the configured CLI provider and, only after validating provider output,
+creates a new immutable `ResourceVersion`. On success, `result` contains:
+
+```json
+{
+  "resourceId": "uuid",
+  "newVersionId": "uuid",
+  "newVersionNumber": 2
+}
+```
+
+Provider failures, timeouts, malformed JSON, or generated output missing required
+fields create a failed job with `result: null` and do not mutate existing
+resource versions.
 
 ## Error Model
 

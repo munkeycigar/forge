@@ -1,6 +1,7 @@
 """Django settings for the Forge backend."""
 
 import os
+import shlex
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -22,6 +23,7 @@ INSTALLED_APPS = [
     "core",
     "library",
     "agents",
+    "ai_authoring",
 ]
 
 MIDDLEWARE = [
@@ -88,3 +90,6 @@ CORS_ALLOWED_ORIGINS = [
     "http://localhost:3000",
     "http://127.0.0.1:3000",
 ]
+
+AI_CLI_COMMAND = shlex.split(os.getenv("AI_CLI_COMMAND", "echo {}"))
+AI_CLI_TIMEOUT_SECONDS = int(os.getenv("AI_CLI_TIMEOUT_SECONDS", "90"))
