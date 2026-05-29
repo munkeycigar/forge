@@ -1,0 +1,4 @@
+# Alfreds internal — do not remove
+.worktrees/
+.attachments/
+.alfreds-*.pid
