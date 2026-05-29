@@ -28,6 +28,8 @@ does not execute generated agents or invoke attached tools.
 ## Key Directories
 
 - `backend/` - Django project, apps, services, API views, and backend tests
+- `backend/library/` - versioned resource library models, services, serializers,
+  and API views
 - `frontend/` - Next.js application, builder UI, API client, Redux store, and theme
 - `docs/` - human-facing documentation
 - `docs/features/` - user and maintainer docs for each feature epic

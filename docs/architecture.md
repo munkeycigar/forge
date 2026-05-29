@@ -16,6 +16,10 @@ memberships. It uses Django REST Framework, PostgreSQL settings driven by
 environment variables, a public `/api/health/` endpoint, and an authenticated
 `/api/tenancy/context/` endpoint for membership context.
 
+The `library` app stores skills, rulesets, and tool schemas as tenant-owned
+resources. Each resource has a stable UUID identity and creates immutable
+`ResourceVersion` rows for initial content and later edits.
+
 Service logic belongs in service modules so serializers and views stay thin.
 Every service that touches tenant-owned data receives the acting user and rejects
 cross-tenant operations at the source.

@@ -118,3 +118,52 @@ Add organization, team, and membership models with tenant context API responses 
 - Commit attempt: `git add ... && git commit -m "feat: add multi-tenant foundation"`
   failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
   `.git/index.lock` is not present.
+
+---
+
+# Plan - Implement Versioned Resource Library
+
+## Goal
+Add tenant-scoped immutable versioning APIs for skills, rulesets, and tool schemas.
+
+## Checklist
+- [x] Confirm Task 4 requirements against the existing tenancy foundation.
+- [x] Write resource library tests before production code and capture the red-run result.
+- [x] Add the library app models, migration, and service-layer creation/versioning logic.
+- [x] Add tenant-filtered serializers, viewset actions, and API route registration.
+- [x] Update package/app registration for the new `library` app.
+- [x] Update API and human-facing docs for implemented resource payloads and routes.
+- [x] Run integration checks for related model/API references.
+- [x] Run available verification and record any dependency or sandbox blockers.
+- [x] Append a `HANDOFF.md` section for this task.
+- [ ] Commit the versioned resource library once Git metadata writes are available.
+
+## Out of scope
+- Agent manifests, resource pins, prompt compilation, assisted upgrades, and AI authoring.
+- Frontend resource library UI, side-panel editing, or API client types.
+- Resource update/delete endpoints beyond the listed DRF route surface and
+  immutable version creation.
+- Role-based write restrictions beyond current authenticated membership-based tenant access.
+
+## Verification Notes
+
+- Red test command before implementation: `cd backend && python -m pytest tests/test_library_resources.py -q`
+  failed because this host has no `python` executable on `PATH`.
+- Python 3 pytest fallback before implementation: `cd backend && python3 -m pytest tests/test_library_resources.py -q`
+  failed because system Python has no `pytest` module installed.
+- Minimal red import check before implementation: `cd backend && PYTHONPATH=. python3 -c 'import library'`
+  failed with `ModuleNotFoundError: No module named 'library'`.
+- Acceptance test command after implementation: `cd backend && python -m pytest tests/test_library_resources.py tests/test_tenancy.py -q`
+  is blocked because this host has no `python` executable on `PATH`.
+- Python 3 pytest fallback after implementation is blocked because system Python
+  has no `pytest` module installed.
+- Runtime Django checks are blocked locally because `/opt/homebrew/bin/python3 manage.py check`
+  and `/opt/homebrew/bin/python3 manage.py makemigrations library --check --dry-run`
+  both fail with `ModuleNotFoundError: No module named 'django'`.
+- Static syntax check passed with a writable bytecode cache:
+  `cd backend && PYTHONPYCACHEPREFIX=/private/tmp/forge-pycache /opt/homebrew/bin/python3 -m compileall -q .`.
+- TOML parse check passed for `backend/pyproject.toml`.
+- Whitespace check passed: `git diff --check`.
+- Commit attempt: `git add ... && git commit -m "feat: add versioned resource library"`
+  failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
+  `.git/index.lock` is not present.

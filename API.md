@@ -82,35 +82,45 @@ different generated identifier.
 ```json
 {
   "id": "uuid",
-  "organizationId": "uuid",
-  "teamId": "uuid-or-null",
-  "type": "skill",
-  "name": "Test Authoring",
+  "organization": "uuid",
+  "team": "uuid-or-null",
+  "resource_type": "skill",
+  "title": "Test Authoring",
   "description": "Writes focused regression tests",
-  "latestVersionId": "uuid",
-  "createdAt": "2026-05-29T00:00:00Z",
-  "updatedAt": "2026-05-29T00:00:00Z"
+  "latest_version": {
+    "id": "uuid",
+    "version_number": 1,
+    "body": "Always write focused tests first.",
+    "schema": {},
+    "change_summary": "Initial version",
+    "created_at": "2026-05-29T00:00:00Z"
+  },
+  "created_at": "2026-05-29T00:00:00Z",
+  "updated_at": "2026-05-29T00:00:00Z"
 }
 ```
 
-`type` is one of `skill`, `ruleset`, or `tool`.
+`resource_type` is one of `skill`, `ruleset`, or `tool`.
+`POST /api/library/resources/` accepts the resource fields plus `body` and
+`schema` for the initial immutable version.
 
 ### Resource Version
 
 ```json
 {
   "id": "uuid",
-  "resourceId": "uuid",
-  "versionNumber": 3,
-  "title": "Strict TDD",
-  "content": "Long-form instructions or schema JSON",
-  "metadata": {},
-  "createdById": "uuid",
-  "createdAt": "2026-05-29T00:00:00Z"
+  "version_number": 3,
+  "body": "Long-form instructions or schema notes",
+  "schema": {},
+  "change_summary": "Add stricter TDD guidance",
+  "created_at": "2026-05-29T00:00:00Z"
 }
 ```
 
 Resource versions are immutable after creation.
+`POST /api/library/resources/{id}/versions/` accepts `body`, `schema`, and
+`change_summary`, then creates the next version number without mutating prior
+versions.
 
 ### Agent Manifest
 
@@ -256,8 +266,8 @@ POST /api/library/resources/00000000-0000-0000-0000-000000000002/versions/
 Content-Type: application/json
 
 {
-  "title": "Version 2",
-  "content": "Updated instructions",
-  "metadata": {}
+  "body": "Updated instructions",
+  "schema": {},
+  "change_summary": "Clarify testing expectations."
 }
 ```

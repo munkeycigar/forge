@@ -27,3 +27,13 @@
 **What was done:** Added UUID-backed organization, team, and membership models, shared tenant permission helpers, an authenticated `/api/tenancy/context/` endpoint returning memberships, and regression tests for membership access and context serialization.
 
 **For next agent:** Full Django verification is still blocked in this sandbox because `python` is absent and Python 3.12 does not have Django or pytest. Re-run `cd backend && python manage.py makemigrations accounts --check --dry-run`, `python manage.py migrate`, and `python -m pytest tests/test_tenancy.py -q` in a dependency-complete environment. Commit was attempted and is still blocked because Git cannot create `.git/index.lock` (`Operation not permitted`); `.git/index.lock` is not present.
+
+## Coding Agent - Implement Versioned Resource Library
+
+**Files changed:** `PLAN.md`, `HANDOFF.md`, `API.md`, `ARCHITECTURE.md`, `backend/pyproject.toml`, `backend/forge/settings.py`, `backend/forge/urls.py`, `backend/library/__init__.py`, `backend/library/apps.py`, `backend/library/models.py`, `backend/library/migrations/__init__.py`, `backend/library/migrations/0001_initial.py`, `backend/library/services.py`, `backend/library/serializers.py`, `backend/library/views.py`, `backend/tests/test_library_resources.py`, `docs/README.md`, `docs/architecture.md`, `docs/features/versioned-resources.md`, `docs/CHANGELOG.md`
+
+**Docs updated:** `docs/README.md`, `docs/architecture.md`, `docs/features/versioned-resources.md`, `docs/CHANGELOG.md`
+
+**What was done:** Added the `library` Django app with UUID-backed tenant-owned resources, immutable resource versions, service-layer resource/version creation, DRF list/create/retrieve routes, nested version list/create routes, and tests for initial version creation, prior-version preservation, immutability, and tenant-filtered API reads.
+
+**For next agent:** Runtime Django verification is still blocked locally because Python dependencies are unavailable (`python` is absent, system Python lacks pytest, and Homebrew Python lacks Django). In a dependency-complete environment, re-run `cd backend && python manage.py makemigrations library --check --dry-run`, `python manage.py migrate`, and `python -m pytest tests/test_library_resources.py tests/test_tenancy.py -q`. Static checks passed with `/opt/homebrew/bin/python3` using `PYTHONPYCACHEPREFIX=/private/tmp/forge-pycache`. Commit is still blocked because Git cannot create `.git/index.lock` (`Operation not permitted`); `.git/index.lock` is not present.
