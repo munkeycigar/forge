@@ -2,6 +2,8 @@
 
 ## 2026-05-29
 
+- Add agent manifest APIs, exact resource-version pins, deterministic prompt
+  compilation, and persisted compiled prompt snapshots.
 - Add tenant-filtered immutable resource library APIs for skills, rulesets, and
   tool schemas.
 - Add organization, team, and membership tenancy models with an authenticated

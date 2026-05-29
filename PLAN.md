@@ -167,3 +167,58 @@ Add tenant-scoped immutable versioning APIs for skills, rulesets, and tool schem
 - Commit attempt: `git add ... && git commit -m "feat: add versioned resource library"`
   failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
   `.git/index.lock` is not present.
+
+---
+
+# Plan - Implement Agent Manifests And Compiler
+
+## Goal
+Add tenant-scoped agent manifests with exact resource-version pins and deterministic compiled prompt snapshots.
+
+## Checklist
+- [x] Confirm Task 5 requirements against the existing tenancy and resource library implementation.
+- [x] Write agent compiler/API tests before production code and capture the red-run result.
+- [x] Add the `agents` app models, migration, and exact pin storage.
+- [x] Add a deterministic compiler service that resolves pinned resource versions and builds snapshot metadata.
+- [x] Add serializers, tenant-filtered agent routes, and the compile endpoint.
+- [x] Register the `agents` app and `/api/agents/` routes.
+- [x] Update API and human-facing docs for implemented manifest/compiler behavior.
+- [x] Run integration checks for related model/API references.
+- [x] Run available verification and record any dependency or sandbox blockers.
+- [x] Append a `HANDOFF.md` section for this task.
+- [ ] Commit the manifests and compiler implementation.
+
+## Out of scope
+- Assisted upgrade detection and upgrade mutation endpoints from Task 6.
+- AI authoring jobs, CLI provider integration, and generated agent drafts.
+- Frontend builder UI, API client types, and canvas interactions.
+- Agent execution or tool invocation; Forge only stores manifests and compiles prompts.
+
+## Verification Notes
+
+- Red test command before implementation: `cd backend && python -m pytest tests/test_agent_compiler.py -q`
+  failed because this host has no `python` executable on `PATH`.
+- Python 3 pytest fallback before implementation: `cd backend && python3 -m pytest tests/test_agent_compiler.py -q`
+  failed because system Python has no `pytest` module installed.
+- Minimal red import check before implementation: `cd backend && PYTHONPATH=. python3 -c 'import agents'`
+  failed with `ModuleNotFoundError: No module named 'agents'`.
+- Added regression coverage for exact pinned version compilation, manifest API
+  persistence, compile snapshot creation, and rejecting organization updates
+  that would leave existing pins cross-tenant.
+- Acceptance test command after implementation: `cd backend && python -m pytest tests/test_agent_compiler.py tests/test_library_resources.py tests/test_tenancy.py -q`
+  is blocked because this host has no `python` executable on `PATH`.
+- Python 3 pytest fallback after implementation is blocked because system Python
+  has no `pytest` module installed.
+- Runtime Django checks are blocked locally because `python3 manage.py check`
+  and `python3 manage.py makemigrations agents --check --dry-run` both fail with
+  `ModuleNotFoundError: No module named 'django'`.
+- Static syntax check passed with a writable bytecode cache:
+  `cd backend && PYTHONPYCACHEPREFIX=/private/tmp/forge-pycache /opt/homebrew/bin/python3 -m compileall -q .`.
+- TOML parse check passed for `backend/pyproject.toml` using `/opt/homebrew/bin/python3`.
+- Minimal package import check passed: `cd backend && PYTHONPATH=. python3 -c 'import agents'`.
+- Whitespace check passed: `git diff --check`.
+- Integration search completed with `rg -n "Agent|agents|CompiledPrompt|resource_pins|compile" backend docs ARCHITECTURE.md API.md`;
+  no additional implemented feature needed to display or react to agent records in this slice.
+- Commit attempt: `git add API.md ARCHITECTURE.md HANDOFF.md PLAN.md backend/pyproject.toml backend/forge/settings.py backend/forge/urls.py backend/agents backend/tests/test_agent_compiler.py docs/CHANGELOG.md docs/architecture.md docs/features/agent-manifests-and-compiler.md`
+  failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
+  `.git/index.lock` is not present.

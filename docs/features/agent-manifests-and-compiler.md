@@ -3,11 +3,19 @@
 An agent manifest stores role text, instructions, pinned resource versions,
 canvas layout metadata, and compilation settings.
 
+## Manifest Storage
+
+Agents belong to an organization and can optionally belong to a team. Each pin
+references one exact resource version and can include a sort order for prompt
+assembly. Saved manifests also preserve canvas layout and compilation settings
+so the builder can round-trip the user's structure.
+
 ## Compilation
 
 The compiler resolves pinned versions in deterministic order and returns a
-portable system prompt. Missing, deleted, inaccessible, or unauthorized pins
-return explicit errors.
+portable system prompt. It records a compiled prompt snapshot containing the
+prompt, source version IDs, and source manifest metadata. Missing, deleted,
+inaccessible, or unauthorized pins return explicit errors.
 
 ## User Workflow
 
@@ -22,3 +30,7 @@ the agent.
 - `GET /api/agents/{id}/`
 - `PATCH /api/agents/{id}/`
 - `POST /api/agents/{id}/compile/`
+
+`POST /api/agents/` accepts `organizationId`, optional `teamId`, `name`, `role`,
+`instructions`, `pins`, `canvas`, and `compilationSettings`. `POST
+/api/agents/{id}/compile/` creates a new compiled prompt snapshot.

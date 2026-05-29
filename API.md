@@ -137,7 +137,8 @@ versions.
       "id": "uuid",
       "resourceId": "uuid",
       "resourceVersionId": "uuid",
-      "resourceType": "skill"
+      "resourceType": "skill",
+      "sortOrder": 0
     }
   ],
   "canvas": {
@@ -152,7 +153,15 @@ versions.
 }
 ```
 
+`POST /api/agents/` accepts the same manifest shape without read-only timestamp
+fields. Each pin must include `resourceVersionId`; `sortOrder` is optional and
+defaults to `0`. `PATCH /api/agents/{id}/` updates manifest fields and replaces
+the full pin set when `pins` is present.
+
 ### Compile Response
+
+`POST /api/agents/{id}/compile/` creates a persisted compiled prompt snapshot
+and returns:
 
 ```json
 {

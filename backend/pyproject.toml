@@ -18,7 +18,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["forge*", "core*", "accounts*", "library*"]
+include = ["forge*", "core*", "accounts*", "library*", "agents*"]
 
 [project.optional-dependencies]
 dev = [

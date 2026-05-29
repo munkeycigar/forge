@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "accounts",
     "core",
     "library",
+    "agents",
 ]
 
 MIDDLEWARE = [
