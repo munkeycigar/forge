@@ -1,32 +1,245 @@
-# API — Forge
+# API - Forge
 
-_API surface contract for this project. Both human developers and AI agents should read this before changing endpoints, payloads, auth, or anything a caller depends on. Keep it current as the API evolves._
-
-> Companion to [`ARCHITECTURE.md`](./ARCHITECTURE.md), which covers the broader system map.
+Canonical API surface contract for Forge. Agents must read this before changing
+endpoints, payloads, auth, errors, or anything a caller depends on. Keep this in
+sync with implementation and `ARCHITECTURE.md`.
 
 ## Overview
-<!-- One paragraph: what this API does, who consumes it, base URL, and transport (REST, GraphQL, RPC). -->
+
+Forge exposes a Django REST API under `/api/` for tenancy context, versioned
+library resources, agent manifests, prompt compilation, assisted upgrades, and
+AI authoring jobs. The Next.js builder is the primary consumer. All route paths
+use canonical trailing slashes.
 
 ## Authentication
-<!-- How callers authenticate: bearer tokens, API keys, OAuth, sessions. Where credentials are issued, scoped, and rotated. -->
+
+`GET /api/health/` is public. All other v1 API routes require an authenticated
+user once auth is implemented.
+
+Tenant-owned responses must be scoped to the acting user's organization
+membership and optional team permissions. Cross-tenant reads, writes,
+compilation, upgrade actions, and AI jobs must be rejected before serialization
+or mutation.
 
 ## Endpoints
-<!-- Group by resource. For each: method, path, purpose, required auth/scopes. Link to schemas below. -->
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/health/` | Health check |
+| GET | `/api/tenancy/context/` | Current user organization/team context |
+| GET/POST | `/api/library/resources/` | List or create resources |
+| GET | `/api/library/resources/{id}/` | Retrieve a resource |
+| GET/POST | `/api/library/resources/{id}/versions/` | List or create resource versions |
+| GET/POST | `/api/agents/` | List or create agents |
+| GET/PATCH | `/api/agents/{id}/` | Retrieve or update an agent manifest |
+| POST | `/api/agents/{id}/compile/` | Compile a pinned manifest |
+| GET | `/api/agents/{id}/upgrades/` | List outdated pinned references |
+| POST | `/api/agents/{id}/upgrades/apply/` | Apply selected pin upgrades |
+| POST | `/api/ai/generate-agent/` | Start draft-agent generation |
+| POST | `/api/ai/expand-resource/` | Start targeted resource expansion |
+| GET | `/api/ai/jobs/{id}/` | Read AI job status |
 
 ## Request / Response Shapes
-<!-- Canonical request and response payloads. Reference shared types where possible; document required vs optional fields. -->
+
+IDs are UUID strings unless an implementation task explicitly documents a
+different generated identifier.
+
+### Tenancy Context
+
+```json
+{
+  "user": { "id": "uuid", "email": "user@example.com", "name": "User Name" },
+  "organizations": [
+    { "id": "uuid", "name": "Acme", "role": "owner" }
+  ],
+  "activeOrganization": { "id": "uuid", "name": "Acme" },
+  "teams": [
+    { "id": "uuid", "name": "Platform", "role": "editor" }
+  ]
+}
+```
+
+### Resource
+
+```json
+{
+  "id": "uuid",
+  "organizationId": "uuid",
+  "teamId": "uuid-or-null",
+  "type": "skill",
+  "name": "Test Authoring",
+  "description": "Writes focused regression tests",
+  "latestVersionId": "uuid",
+  "createdAt": "2026-05-29T00:00:00Z",
+  "updatedAt": "2026-05-29T00:00:00Z"
+}
+```
+
+`type` is one of `skill`, `ruleset`, or `tool`.
+
+### Resource Version
+
+```json
+{
+  "id": "uuid",
+  "resourceId": "uuid",
+  "versionNumber": 3,
+  "title": "Strict TDD",
+  "content": "Long-form instructions or schema JSON",
+  "metadata": {},
+  "createdById": "uuid",
+  "createdAt": "2026-05-29T00:00:00Z"
+}
+```
+
+Resource versions are immutable after creation.
+
+### Agent Manifest
+
+```json
+{
+  "id": "uuid",
+  "organizationId": "uuid",
+  "teamId": "uuid-or-null",
+  "name": "Software Development Agent",
+  "role": "You are a senior software engineer...",
+  "instructions": "Follow the team's engineering standards.",
+  "pins": [
+    {
+      "id": "uuid",
+      "resourceId": "uuid",
+      "resourceVersionId": "uuid",
+      "resourceType": "skill"
+    }
+  ],
+  "canvas": {
+    "nodes": [],
+    "edges": []
+  },
+  "compilationSettings": {
+    "includeToolSchemas": true
+  },
+  "createdAt": "2026-05-29T00:00:00Z",
+  "updatedAt": "2026-05-29T00:00:00Z"
+}
+```
+
+### Compile Response
+
+```json
+{
+  "agentId": "uuid",
+  "compiledPrompt": "portable system prompt",
+  "sourceVersionIds": ["uuid"],
+  "compiledAt": "2026-05-29T00:00:00Z"
+}
+```
+
+### Upgrade Reference
+
+```json
+{
+  "pinId": "uuid",
+  "resourceId": "uuid",
+  "currentVersionId": "uuid",
+  "latestVersionId": "uuid",
+  "resourceName": "Test Authoring",
+  "resourceType": "skill",
+  "diff": {
+    "fromVersion": 1,
+    "toVersion": 3,
+    "summary": "Human-readable change summary"
+  }
+}
+```
+
+`POST /api/agents/{id}/upgrades/apply/` accepts selected pin upgrades:
+
+```json
+{
+  "upgrades": [
+    { "pinId": "uuid", "targetVersionId": "uuid" }
+  ]
+}
+```
+
+### AI Job
+
+```json
+{
+  "id": "uuid",
+  "type": "generate_agent",
+  "status": "queued",
+  "input": {},
+  "result": null,
+  "error": null,
+  "createdAt": "2026-05-29T00:00:00Z",
+  "updatedAt": "2026-05-29T00:00:00Z"
+}
+```
+
+`status` is one of `queued`, `running`, `succeeded`, or `failed`.
 
 ## Error Model
-<!-- Standard error envelope, status-code conventions, retryable vs terminal errors, common error codes. -->
+
+Errors use a consistent JSON envelope:
+
+```json
+{
+  "error": {
+    "code": "forbidden",
+    "message": "You do not have access to this resource.",
+    "details": {}
+  }
+}
+```
+
+Status-code conventions:
+
+- `400` - invalid payload or malformed generated output
+- `401` - authentication required
+- `403` - authenticated but not authorized for tenant/resource scope
+- `404` - resource not found or not visible to the acting user
+- `409` - version conflict, stale upgrade target, or immutable-version mutation
+- `422` - structurally valid request that cannot be compiled or applied
+- `500` - unexpected server error
 
 ## Webhooks / Events
-<!-- Outbound events and webhook contracts. Signing, retries, ordering. Leave blank if not applicable. -->
+
+No outbound webhooks are planned for v1.
 
 ## Rate Limits
-<!-- Limits per token / per IP, quota windows, headers exposed to callers, throttling behavior. -->
+
+Rate limits are not finalized. AI authoring endpoints should be treated as the
+first candidates for per-user and per-organization throttling once implementation
+lands.
 
 ## Versioning
-<!-- Version strategy (URL path, header, none). Deprecation policy. Rules for breaking changes. -->
+
+The initial API has no URL version prefix beyond `/api/`. Breaking changes must
+be documented here before they are implemented. Resource versioning is a product
+feature and is separate from API versioning.
 
 ## Examples
-<!-- End-to-end request/response examples for the most-used endpoints. -->
+
+Compile an agent:
+
+```http
+POST /api/agents/00000000-0000-0000-0000-000000000001/compile/
+Content-Type: application/json
+
+{}
+```
+
+Create a new resource version:
+
+```http
+POST /api/library/resources/00000000-0000-0000-0000-000000000002/versions/
+Content-Type: application/json
+
+{
+  "title": "Version 2",
+  "content": "Updated instructions",
+  "metadata": {}
+}
+```

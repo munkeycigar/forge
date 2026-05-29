@@ -1,0 +1,43 @@
+# Forge Architecture
+
+Forge is split into a Django REST backend, a Next.js frontend, and PostgreSQL
+persistence. The backend owns product invariants and the frontend owns the
+builder experience.
+
+## Backend
+
+Django owns tenancy, authorization, versioned resources, agent manifests, prompt
+compilation, assisted upgrades, and AI authoring jobs. Permission checks happen
+before reads, writes, compilation, upgrade actions, and AI generation.
+
+Service logic belongs in service modules so serializers and views stay thin.
+Every service that touches tenant-owned data receives the acting user and rejects
+cross-tenant operations at the source.
+
+## Frontend
+
+Next.js owns the builder experience: resource library, canvas, side-panel editor,
+upgrade panels, and AI authoring entry points. The canvas shows structure; the
+side panel handles long-form text and JSON schema editing.
+
+Frontend API calls use canonical trailing-slash URLs under `/api/` to avoid
+proxy and Django redirect chains.
+
+## Data Flow
+
+Users create or edit library resources. Each edit creates a new immutable
+version. Agents store pinned references to exact versions. The compiler resolves
+those pinned versions into a deterministic system prompt. Upgrade flows compare
+old and new versions and update agent pins only after explicit user action.
+
+## AI Authoring
+
+AI authoring endpoints create jobs that call host-authenticated CLIs through
+Django subprocesses. Calls must use `start_new_session=True`. CLI output is
+parsed and validated into structured resources and manifests before anything is
+saved.
+
+## Documentation
+
+Human-facing docs live under `docs/`. Agent-facing contracts live in
+`ARCHITECTURE.md`, `API.md`, and `CLAUDE*.md` files at the repository root.
