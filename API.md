@@ -58,16 +58,24 @@ different generated identifier.
 
 ```json
 {
-  "user": { "id": "uuid", "email": "user@example.com", "name": "User Name" },
-  "organizations": [
-    { "id": "uuid", "name": "Acme", "role": "owner" }
-  ],
-  "activeOrganization": { "id": "uuid", "name": "Acme" },
-  "teams": [
-    { "id": "uuid", "name": "Platform", "role": "editor" }
+  "memberships": [
+    {
+      "id": "uuid",
+      "organization": { "id": "uuid", "name": "Acme", "slug": "acme" },
+      "team": { "id": "uuid", "name": "Platform", "slug": "platform" },
+      "role": "owner"
+    },
+    {
+      "id": "uuid",
+      "organization": { "id": "uuid", "name": "Acme", "slug": "acme" },
+      "team": null,
+      "role": "viewer"
+    }
   ]
 }
 ```
+
+`role` is one of `owner`, `admin`, `editor`, or `viewer`.
 
 ### Resource
 

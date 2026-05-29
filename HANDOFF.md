@@ -17,3 +17,13 @@
 **What was done:** Added the Django 5 backend scaffold with DRF, CORS, PostgreSQL-backed settings, a public `/api/health/` endpoint, a health test, and Docker Compose services for `backend` and `db`.
 
 **For next agent:** Full Django verification is blocked in this sandbox: `python` is absent, local Python 3.12 does not have Django or pytest, pip cannot fetch dependencies because network access is restricted, and Docker daemon access is denied. Static checks passed: Python syntax compilation, `backend/pyproject.toml` TOML parsing, `docker compose config --services`, and `git diff --check`. Commit is still blocked because Git cannot create `.git/index.lock` (`Operation not permitted`).
+
+## Coding Agent - Implement Multi-Tenant Foundation
+
+**Files changed:** `PLAN.md`, `HANDOFF.md`, `API.md`, `backend/pyproject.toml`, `backend/accounts/__init__.py`, `backend/accounts/apps.py`, `backend/accounts/models.py`, `backend/accounts/migrations/__init__.py`, `backend/accounts/migrations/0001_initial.py`, `backend/accounts/serializers.py`, `backend/accounts/views.py`, `backend/core/models.py`, `backend/core/permissions.py`, `backend/forge/settings.py`, `backend/forge/urls.py`, `backend/tests/test_tenancy.py`, `docs/architecture.md`, `docs/features/tenancy.md`, `docs/CHANGELOG.md`
+
+**Docs updated:** `docs/architecture.md`, `docs/features/tenancy.md`, `docs/CHANGELOG.md`
+
+**What was done:** Added UUID-backed organization, team, and membership models, shared tenant permission helpers, an authenticated `/api/tenancy/context/` endpoint returning memberships, and regression tests for membership access and context serialization.
+
+**For next agent:** Full Django verification is still blocked in this sandbox because `python` is absent and Python 3.12 does not have Django or pytest. Re-run `cd backend && python manage.py makemigrations accounts --check --dry-run`, `python manage.py migrate`, and `python -m pytest tests/test_tenancy.py -q` in a dependency-complete environment. Commit was attempted and is still blocked because Git cannot create `.git/index.lock` (`Operation not permitted`); `.git/index.lock` is not present.

@@ -76,3 +76,45 @@ Create a working Django REST backend scaffold with PostgreSQL settings, Docker C
   `git diff --check`.
 - Commit attempt: `git add ... && git commit -m "feat: scaffold django backend"`
   fails because Git cannot create `.git/index.lock` (`Operation not permitted`).
+
+---
+
+# Plan - Implement Multi-Tenant Foundation
+
+## Goal
+Add organization, team, and membership models with tenant context API responses and access helpers for cross-organization authorization checks.
+
+## Checklist
+- [x] Confirm Task 3 tenancy requirements against the current backend scaffold.
+- [x] Write tenancy tests before production code and capture the red-run result.
+- [x] Add shared timestamp model and tenant access helpers.
+- [x] Add accounts app models, serializers, and tenancy context view.
+- [x] Register the accounts app and `/api/tenancy/context/` route.
+- [x] Update API and human-facing docs for the implemented tenancy response shape.
+- [x] Run integration checks for tenant-related model/API references.
+- [x] Run available verification and record any dependency or sandbox blockers.
+- [x] Append a `HANDOFF.md` section for this task.
+- [ ] Commit the tenancy foundation once Git metadata writes are available.
+
+## Out of scope
+- Full authentication UI or signup/login flows beyond using Django's existing authenticated user model.
+- Resource, agent, compiler, upgrade, and AI authoring tenant enforcement in later tasks.
+- Frontend tenant selector or builder context wiring.
+- Database seed data, organization invitations, or membership management endpoints.
+
+## Verification Notes
+
+- Red test command before implementation: `cd backend && python -m pytest tests/test_tenancy.py -q`
+  failed because this host has no `python` executable on `PATH`.
+- Python 3 fallback before implementation: `cd backend && python3 -m pytest tests/test_tenancy.py -q`
+  failed because `pytest` is not installed for Python 3.12.
+- Static syntax check passed: `cd backend && python3 -m compileall -q .`.
+- TOML parse check passed for `backend/pyproject.toml`.
+- Whitespace check passed: `git diff --check`.
+- Runtime Django checks are blocked locally because `python3 manage.py check`,
+  `python3 manage.py makemigrations accounts --check --dry-run`, and
+  `python3 manage.py migrate --plan` all fail with
+  `ModuleNotFoundError: No module named 'django'`.
+- Commit attempt: `git add ... && git commit -m "feat: add multi-tenant foundation"`
+  failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
+  `.git/index.lock` is not present.

@@ -18,3 +18,14 @@ compiling, upgrading, or generating tenant-owned data.
 ## Relevant API Routes
 
 - `GET /api/tenancy/context/`
+
+The context endpoint returns the authenticated user's memberships. Each
+membership includes the organization, optional team, and role so clients can
+build organization and team context selectors from one response.
+
+## Backend Modules
+
+- `accounts.models.Organization`
+- `accounts.models.Team`
+- `accounts.models.Membership`
+- `core.permissions.user_can_access_org`

@@ -11,9 +11,10 @@ compilation, assisted upgrades, and AI authoring jobs. Permission checks happen
 before reads, writes, compilation, upgrade actions, and AI generation.
 
 The backend scaffold lives in `backend/` as a Django 5 project named `forge`
-with a shared `core` app. It uses Django REST Framework, PostgreSQL settings
-driven by environment variables, and a public `/api/health/` endpoint for local
-and container health checks.
+with shared `core` utilities and an `accounts` app for organizations, teams, and
+memberships. It uses Django REST Framework, PostgreSQL settings driven by
+environment variables, a public `/api/health/` endpoint, and an authenticated
+`/api/tenancy/context/` endpoint for membership context.
 
 Service logic belongs in service modules so serializers and views stay thin.
 Every service that touches tenant-owned data receives the acting user and rejects
