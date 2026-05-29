@@ -18,14 +18,23 @@ reproducibility, reviewability, and precise manual control.
 
 ## Local Development
 
-Start the app after backend and frontend scaffolding are in place:
+Start the backend and PostgreSQL services:
 
 ```bash
 docker compose up --build
 ```
 
-Backend API routes are served under `/api/`. The frontend builder is served by
-the Next.js app at `/builder`.
+Backend API routes are served under `/api/`. The current scaffold exposes
+`GET /api/health/` for service health checks. The frontend builder will be
+served by the Next.js app at `/builder` after the frontend scaffold lands.
+
+Run backend checks from the `backend/` directory after installing dev
+dependencies:
+
+```bash
+python manage.py check
+python -m pytest tests/test_health.py -q
+```
 
 ## Core Concepts
 

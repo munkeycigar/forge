@@ -44,6 +44,16 @@ or mutation.
 IDs are UUID strings unless an implementation task explicitly documents a
 different generated identifier.
 
+### Health Check
+
+`GET /api/health/` returns:
+
+```json
+{
+  "status": "ok"
+}
+```
+
 ### Tenancy Context
 
 ```json
