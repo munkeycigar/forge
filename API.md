@@ -185,17 +185,35 @@ and returns:
   "diff": {
     "fromVersion": 1,
     "toVersion": 3,
-    "summary": "Human-readable change summary"
+    "summary": "Human-readable change summary",
+    "unifiedDiff": "--- v1\n+++ v3\n@@ ...\n"
   }
 }
 ```
 
-`POST /api/agents/{id}/upgrades/apply/` accepts selected pin upgrades:
+`POST /api/agents/{id}/upgrades/apply/` accepts selected pin upgrades. Each
+target version must be a newer version of the same resource as the current pin:
 
 ```json
 {
   "upgrades": [
     { "pinId": "uuid", "targetVersionId": "uuid" }
+  ]
+}
+```
+
+It returns the updated pins:
+
+```json
+{
+  "pins": [
+    {
+      "id": "uuid",
+      "resourceId": "uuid",
+      "resourceVersionId": "uuid",
+      "resourceType": "skill",
+      "sortOrder": 0
+    }
   ]
 }
 ```

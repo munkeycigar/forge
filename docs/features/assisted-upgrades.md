@@ -13,6 +13,16 @@ agents.
 Upgrade operations update agent manifests only. They must never modify immutable
 resource versions.
 
+The backend compares each pinned resource version to that resource's latest
+version. Outdated previews include the current and latest version IDs, the
+resource name/type, the latest version change summary, and a unified diff from
+the pinned body to the latest body.
+
+Upgrade requests accept a list of `{ pinId, targetVersionId }` selections. A
+target must be a newer version of the same resource as the current pin; applying
+an upgrade updates `AgentResourcePin.resource_version` and leaves all
+`ResourceVersion` rows unchanged.
+
 ## Relevant API Routes
 
 - `GET /api/agents/{id}/upgrades/`

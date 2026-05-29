@@ -135,3 +135,31 @@ class CompiledPromptSnapshotSerializer(serializers.ModelSerializer):
     class Meta:
         model = CompiledPromptSnapshot
         fields = ["agentId", "compiledPrompt", "sourceVersionIds", "compiledAt"]
+
+
+class UpgradePreviewSerializer(serializers.Serializer):
+    def to_representation(self, instance):
+        diff = instance["diff"]
+        return {
+            "pinId": str(instance["pin_id"]),
+            "resourceId": str(instance["resource_id"]),
+            "currentVersionId": str(instance["current_version_id"]),
+            "latestVersionId": str(instance["latest_version_id"]),
+            "resourceName": instance["resource_title"],
+            "resourceType": instance["resource_type"],
+            "diff": {
+                "fromVersion": diff["from_version"],
+                "toVersion": diff["to_version"],
+                "summary": diff["summary"],
+                "unifiedDiff": diff["unified_diff"],
+            },
+        }
+
+
+class PinUpgradeSelectionSerializer(serializers.Serializer):
+    pinId = serializers.UUIDField(source="pin_id")
+    targetVersionId = serializers.UUIDField(source="target_version_id")
+
+
+class UpgradeApplySerializer(serializers.Serializer):
+    upgrades = PinUpgradeSelectionSerializer(many=True, allow_empty=False)

@@ -47,3 +47,13 @@
 **What was done:** Added the `agents` Django app with UUID-backed manifests, exact `ResourceVersion` pins, compiled prompt snapshots, deterministic prompt compilation, tenant-filtered agent APIs, and `POST /api/agents/{id}/compile/` snapshot creation. Added regression coverage for exact pinned versions, manifest persistence, compile response snapshots, and rejecting organization changes that would leave pins cross-tenant.
 
 **For next agent:** Runtime Django verification is still blocked locally because Python dependencies are unavailable (`python` is absent, system Python lacks pytest, and local Python lacks Django). In a dependency-complete environment, re-run `cd backend && python manage.py makemigrations agents --check --dry-run`, `python manage.py migrate`, and `python -m pytest tests/test_agent_compiler.py tests/test_library_resources.py tests/test_tenancy.py -q`. Static checks passed with `/opt/homebrew/bin/python3` using `PYTHONPYCACHEPREFIX=/private/tmp/forge-pycache`, plus `git diff --check`. Commit/staging is still blocked because Git cannot create `.git/index.lock` (`Operation not permitted`); `.git/index.lock` is not present.
+
+## Coding Agent - Implement Assisted Upgrades API
+
+**Files changed:** `PLAN.md`, `HANDOFF.md`, `API.md`, `backend/agents/services/upgrades.py`, `backend/agents/serializers.py`, `backend/agents/views.py`, `backend/tests/test_assisted_upgrades.py`, `docs/features/assisted-upgrades.md`, `docs/CHANGELOG.md`
+
+**Docs updated:** `docs/features/assisted-upgrades.md`, `docs/CHANGELOG.md`
+
+**What was done:** Added assisted upgrade services and agent routes for detecting outdated resource pins, returning latest-version diff previews, and explicitly applying selected pin upgrades. Upgrade mutations update `AgentResourcePin.resource_version` only and leave immutable `ResourceVersion` rows unchanged.
+
+**For next agent:** Runtime Django verification is still blocked locally because `python` is absent, `python3` lacks pytest, and Django is not installed. In a dependency-complete environment, re-run `cd backend && python manage.py makemigrations agents --check --dry-run`, `python manage.py migrate`, and `python -m pytest tests/test_assisted_upgrades.py tests/test_agent_compiler.py -q`. Static syntax compilation and `git diff --check` passed in this sandbox. Commit/staging is still blocked because Git cannot create `.git/index.lock` (`Operation not permitted`); `.git/index.lock` is not present.

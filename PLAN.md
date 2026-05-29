@@ -222,3 +222,54 @@ Add tenant-scoped agent manifests with exact resource-version pins and determini
 - Commit attempt: `git add API.md ARCHITECTURE.md HANDOFF.md PLAN.md backend/pyproject.toml backend/forge/settings.py backend/forge/urls.py backend/agents backend/tests/test_agent_compiler.py docs/CHANGELOG.md docs/architecture.md docs/features/agent-manifests-and-compiler.md`
   failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
   `.git/index.lock` is not present.
+
+---
+
+# Plan - Implement Assisted Upgrades API
+
+## Goal
+Add tenant-scoped assisted upgrade detection, diff previews, and explicit agent pin upgrade operations.
+
+## Checklist
+- [x] Confirm Task 6 requirements against the existing agent pin and resource version implementation.
+- [x] Write assisted upgrade tests before production code and capture the red-run result.
+- [x] Add the upgrade service for outdated detection, diff previews, and pin-only mutations.
+- [x] Add upgrade serializers and `GET`/`POST` agent upgrade endpoints.
+- [x] Update API and human-facing docs for the implemented upgrade payloads and routes.
+- [x] Run integration checks for related agent/resource/API references.
+- [x] Run available verification and record any dependency or sandbox blockers.
+- [x] Append a `HANDOFF.md` section for this task.
+- [ ] Commit the assisted upgrades implementation.
+
+## Out of scope
+- Frontend upgrade panel UI, Redux state, or API client wiring.
+- AI authoring jobs and generated resource/version proposals.
+- Agent execution or automatic resource propagation.
+- Role-based write restrictions beyond current authenticated membership checks.
+
+## Verification Notes
+
+- Red test command before implementation: `cd backend && python -m pytest tests/test_assisted_upgrades.py -q`
+  failed because this host has no `python` executable on `PATH`.
+- Python 3 pytest fallback before implementation: `cd backend && python3 -m pytest tests/test_assisted_upgrades.py -q`
+  failed because system Python has no `pytest` module installed.
+- Minimal red import check before implementation:
+  `cd backend && PYTHONPATH=. python3 - <<'PY' ... import agents.services.upgrades ... PY`
+  failed with `ModuleNotFoundError: No module named 'agents.services.upgrades'`.
+- Acceptance test command after implementation: `cd backend && python -m pytest tests/test_assisted_upgrades.py tests/test_agent_compiler.py -q`
+  is blocked because this host has no `python` executable on `PATH`.
+- Python 3 pytest fallback after implementation is blocked because system Python
+  has no `pytest` module installed.
+- Runtime Django checks are blocked locally because `python3 manage.py check`
+  and `python3 manage.py makemigrations agents --check --dry-run` both fail with
+  `ModuleNotFoundError: No module named 'django'`.
+- Static syntax check passed with a writable bytecode cache:
+  `cd backend && PYTHONPYCACHEPREFIX=/private/tmp/forge-pycache /opt/homebrew/bin/python3 -m compileall -q .`.
+- Whitespace check passed: `git diff --check`.
+- Integration search completed with
+  `rg -n "assisted|upgrades|Upgrade|AgentResourcePin|ResourceVersion|pinId|targetVersionId|unifiedDiff" backend API.md ARCHITECTURE.md docs implementation-plans/2026-05-29-forge-v1.md`;
+  the upgrade flow only mutates `AgentResourcePin.resource_version`, and the
+  existing compiler continues to resolve the updated exact pin.
+- Commit attempt: `git add API.md PLAN.md HANDOFF.md backend/agents/services/upgrades.py backend/agents/serializers.py backend/agents/views.py backend/tests/test_assisted_upgrades.py docs/features/assisted-upgrades.md docs/CHANGELOG.md && git commit -m "feat: add assisted resource upgrades"`
+  failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
+  `.git/index.lock` is not present.

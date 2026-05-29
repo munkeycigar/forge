@@ -2,6 +2,8 @@
 
 ## 2026-05-29
 
+- Add assisted upgrade APIs for outdated pin detection, diff previews, and
+  explicit resource-version pin updates.
 - Add agent manifest APIs, exact resource-version pins, deterministic prompt
   compilation, and persisted compiled prompt snapshots.
 - Add tenant-filtered immutable resource library APIs for skills, rulesets, and
