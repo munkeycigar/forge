@@ -454,3 +454,51 @@ Establish the first committed baseline proving the backend, frontend, Docker run
 - Git metadata writes are still blocked: `git add --dry-run PLAN.md`,
   `touch .git/codex-write-test`, and `touch .git/index.lock` all fail with
   `Operation not permitted`, while normal workspace file writes succeed.
+
+---
+
+# Plan - Fix Non-Interactive Builder UI (missing @xyflow/react -> hydration failure)
+
+## Goal
+Restore `/builder` interactivity by doing a clean install of the declared
+`@xyflow/react` dependency (with a committed `package-lock.json`) so the page
+hydrates, and source the AI Authoring organization from tenancy context so a user
+with zero agents can still generate a first draft.
+
+## Root cause (confirmed by direct evidence)
+- `frontend/package.json` declares `@xyflow/react@^12.0.0`, but `node_modules/@xyflow`
+  was absent. Several deps (`next`, `react`, `react-dom`, `react-redux`,
+  `typescript`, `vitest`) were cross-workspace symlinks into
+  `.../87bb1815-.../frontend/node_modules`, and there was no `package-lock.json`
+  (a borrowed/partial dependency tree). RED evidence:
+  `node -e "require.resolve('@xyflow/react')"` -> `Cannot find module '@xyflow/react'`.
+- `AgentCanvas.tsx:5` statically imports `@xyflow/react`; `ForgeShell.tsx` always
+  renders `<AgentCanvas>` -> the `/builder` client bundle could not resolve the
+  module -> React could not hydrate -> no `onChange` handlers attached anywhere.
+- Secondary: `ForgeShell.tsx` passed `organizationId={selectedAgent?.organizationId ?? null}`;
+  with zero agents this is `null`, so "Generate draft" stayed disabled.
+
+## Checklist
+- [x] Capture RED: `@xyflow/react` unresolvable (`Cannot find module '@xyflow/react'`)
+- [x] Clean install: `rm -rf node_modules && npm install` -> exit 0, 215 packages, `package-lock.json` created, `@xyflow/react@12.10.2` resolves, no cross-workspace symlinks
+- [x] Capture GREEN: `npm run build` passes (BUILD_EXIT=0, "Compiled successfully", `/builder` built)
+- [x] TDD secondary fix: failing test for active org sourced from tenancy context, independent of agents (RED: `expected undefined to be 'org-1'`)
+- [x] Implement: add `organizationId` to builder state; fetch tenancy context in `loadBuilderData`; derive first membership org id
+- [x] `npm test` passes (GREEN: 3 files, 5 tests)
+- [x] `ForgeShell` passes `organizationId` from builder state to `AuthoringPanel`
+- [x] `npm run build` + `npm test` pass after secondary fix
+- [ ] Commit `package-lock.json` + code changes (node_modules stays gitignored)
+- [x] Update `docs/CHANGELOG.md` and `docs/features/builder-ui.md`
+- [ ] Append `HANDOFF.md`
+
+## Note on a recovered doc corruption
+During this task `docs/features/builder-ui.md` was transiently overwritten in its
+"API Client" section by stray text. Detected via `git diff` (1 insertion / 1
+deletion vs HEAD), restored with `git checkout HEAD -- docs/features/builder-ui.md`,
+then the intended edit was re-applied cleanly. Verified against the committed
+version before committing.
+
+## Out of scope
+- Wiring resource pinning, manifest save, compile preview, upgrade fetch/apply
+- Onboarding UI / organization switcher (we pick the first membership's organization)
+- Backend changes (`/api/tenancy/context/` already exists)

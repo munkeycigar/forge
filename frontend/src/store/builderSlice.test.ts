@@ -38,10 +38,14 @@ const agent: Agent = {
 
 describe("builder reducer", () => {
   it("stores loaded builder data and selects the first agent", () => {
-    const state = builderReducer(undefined, loadBuilderData.fulfilled({ resources: [resource], agents: [agent] }, "", undefined));
+    const state = builderReducer(
+      undefined,
+      loadBuilderData.fulfilled({ resources: [resource], agents: [agent], organizationId: "org-1" }, "", undefined)
+    );
 
     expect(state.resources).toEqual([resource]);
     expect(state.agents).toEqual([agent]);
+    expect(state.organizationId).toBe("org-1");
     expect(state.selectedAgentId).toBe("agent-1");
     expect(state.status).toBe("idle");
   });
@@ -50,6 +54,7 @@ describe("builder reducer", () => {
     const initialState: BuilderState = {
       resources: [],
       agents: [],
+      organizationId: null,
       selectedAgentId: null,
       selectedNodeId: null,
       upgrades: [],

@@ -13,7 +13,7 @@ import type { AppDispatch, RootState } from "@/store/store";
 
 export default function ForgeShell() {
   const dispatch = useDispatch<AppDispatch>();
-  const { agents, error, resources, selectedAgentId, selectedNodeId, status, upgrades } = useSelector(
+  const { agents, error, organizationId, resources, selectedAgentId, selectedNodeId, status, upgrades } = useSelector(
     (state: RootState) => state.builder
   );
   const selectedAgent = agents.find((agent) => agent.id === selectedAgentId) ?? agents[0] ?? null;
@@ -99,7 +99,7 @@ export default function ForgeShell() {
             overflow: "hidden"
           }}
         >
-          <AuthoringPanel organizationId={selectedAgent?.organizationId ?? null} resources={resources} />
+          <AuthoringPanel organizationId={organizationId} resources={resources} />
           <SidePanelEditor agent={selectedAgent} resources={resources} selectedNodeId={selectedNodeId} />
           <UpgradePanel upgrades={upgrades} />
         </Box>

@@ -1,12 +1,13 @@
 // Redux state for the initial Forge builder workspace.
 
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import { fetchAgents, fetchResources } from "@/lib/api/client";
+import { fetchAgents, fetchResources, fetchTenancyContext } from "@/lib/api/client";
 import type { Agent, Resource, UpgradeRow, UUID } from "@/lib/api/types";
 
 export interface BuilderState {
   resources: Resource[];
   agents: Agent[];
+  organizationId: UUID | null;
   selectedAgentId: UUID | null;
   selectedNodeId: string | null;
   upgrades: UpgradeRow[];
@@ -17,6 +18,7 @@ export interface BuilderState {
 const initialState: BuilderState = {
   resources: [],
   agents: [],
+  organizationId: null,
   selectedAgentId: null,
   selectedNodeId: null,
   upgrades: [],
@@ -25,8 +27,15 @@ const initialState: BuilderState = {
 };
 
 export const loadBuilderData = createAsyncThunk("builder/load", async () => {
-  const [resources, agents] = await Promise.all([fetchResources(), fetchAgents()]);
-  return { resources, agents };
+  const [resources, agents, tenancy] = await Promise.all([
+    fetchResources(),
+    fetchAgents(),
+    fetchTenancyContext()
+  ]);
+  // Source the active organization from tenancy context, not from a selected
+  // agent, so AI authoring works on a fresh database with zero agents.
+  const organizationId = tenancy.memberships[0]?.organization.id ?? null;
+  return { resources, agents, organizationId };
 });
 
 const builderSlice = createSlice({
@@ -53,6 +62,7 @@ const builderSlice = createSlice({
         state.status = "idle";
         state.resources = action.payload.resources;
         state.agents = action.payload.agents;
+        state.organizationId = action.payload.organizationId;
         state.selectedAgentId = action.payload.agents[0]?.id ?? null;
       })
       .addCase(loadBuilderData.rejected, (state, action) => {
