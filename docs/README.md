@@ -18,7 +18,7 @@ reproducibility, reviewability, and precise manual control.
 
 ## Local Development
 
-Start the backend and PostgreSQL services:
+Start the backend, frontend, and PostgreSQL services:
 
 ```bash
 docker compose up --build
@@ -26,8 +26,8 @@ docker compose up --build
 
 Backend API routes are served under `/api/`. The current backend exposes health,
 tenancy, resource library, agent manifest/compiler, assisted upgrade, and AI
-authoring routes. The frontend builder will be served by the Next.js app at
-`/builder` after the frontend scaffold lands.
+authoring routes. The Next.js frontend serves the builder scaffold at
+`/builder`.
 
 Configure AI authoring with a host-authenticated CLI command:
 
@@ -42,6 +42,14 @@ dependencies:
 ```bash
 python manage.py check
 python -m pytest
+```
+
+Run frontend checks from the `frontend/` directory after installing npm
+dependencies:
+
+```bash
+npm run test
+npm run build
 ```
 
 ## Core Concepts

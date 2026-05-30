@@ -1,0 +1,110 @@
+// Shared TypeScript shapes for Forge's Django REST API payloads.
+
+export type UUID = string;
+export type ResourceType = "skill" | "ruleset" | "tool";
+
+export interface Organization {
+  id: UUID;
+  name: string;
+  slug: string;
+}
+
+export interface Team {
+  id: UUID;
+  name: string;
+  slug: string;
+}
+
+export interface Membership {
+  id: UUID;
+  organization: Organization;
+  team: Team | null;
+  role: "owner" | "admin" | "editor" | "viewer";
+}
+
+export interface TenancyContext {
+  memberships: Membership[];
+}
+
+export interface ResourceVersion {
+  id: UUID;
+  version_number: number;
+  body: string;
+  schema: Record<string, unknown>;
+  change_summary: string;
+  created_at: string;
+}
+
+export interface Resource {
+  id: UUID;
+  organization: UUID;
+  team: UUID | null;
+  resource_type: ResourceType;
+  title: string;
+  description: string;
+  latest_version: ResourceVersion | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AgentPin {
+  id: UUID;
+  resourceId: UUID;
+  resourceVersionId: UUID;
+  resourceType: ResourceType;
+  sortOrder: number;
+}
+
+export interface AgentCanvas {
+  nodes: unknown[];
+  edges: unknown[];
+}
+
+export interface Agent {
+  id: UUID;
+  organizationId: UUID;
+  teamId: UUID | null;
+  name: string;
+  role: string;
+  instructions: string;
+  pins: AgentPin[];
+  canvas: AgentCanvas;
+  compilationSettings: Record<string, unknown>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CompileResponse {
+  agentId: UUID;
+  compiledPrompt: string;
+  sourceVersionIds: UUID[];
+  compiledAt: string;
+}
+
+export interface UpgradeDiff {
+  fromVersion: number;
+  toVersion: number;
+  summary: string;
+  unifiedDiff: string;
+}
+
+export interface UpgradeRow {
+  pinId: UUID;
+  resourceId: UUID;
+  currentVersionId: UUID;
+  latestVersionId: UUID;
+  resourceName: string;
+  resourceType: ResourceType;
+  diff: UpgradeDiff;
+}
+
+export interface AiAuthoringJob {
+  id: UUID;
+  type: "generate_agent" | "expand_resource";
+  status: "queued" | "running" | "succeeded" | "failed";
+  input: Record<string, unknown>;
+  result: unknown;
+  error: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

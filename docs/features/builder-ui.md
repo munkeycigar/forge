@@ -8,6 +8,14 @@ a side-panel editor.
 Users browse resources, attach exact versions to an agent, select canvas cards,
 edit details in the side panel, and save layout changes as manifest metadata.
 
+## Current Scaffold
+
+The initial Next.js frontend provides the `/builder` route, MUI theme, Redux
+store, typed API helpers, and a three-region builder shell for library, canvas,
+and manifest workspace areas. Detailed resource browser, React Flow canvas,
+side-panel editor, assisted upgrade, and AI authoring controls land in follow-up
+UI tasks.
+
 ## UX Rules
 
 - Keep heavy text and JSON schema editing in the side panel.
@@ -18,3 +26,8 @@ edit details in the side panel, and save layout changes as manifest metadata.
 ## Relevant Routes
 
 - `/builder`
+
+## API Client
+
+Frontend API helpers normalize calls to canonical trailing-slash routes under
+`/api/`, for example `/api/library/resources/` and `/api/agents/`.

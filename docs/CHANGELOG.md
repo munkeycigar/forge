@@ -2,6 +2,8 @@
 
 ## 2026-05-29
 
+- Scaffold the Next.js frontend with `/builder`, MUI providers, Redux builder
+  state, typed trailing-slash API helpers, and a Docker Compose frontend service.
 - Add CLI-backed AI authoring jobs for draft-agent generation and resource
   expansion.
 - Add assisted upgrade APIs for outdated pin detection, diff previews, and

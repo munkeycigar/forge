@@ -330,3 +330,63 @@ Add tenant-scoped AI authoring jobs that call configured host-authenticated CLI 
 - Commit attempt: `git add API.md ARCHITECTURE.md PLAN.md HANDOFF.md backend/pyproject.toml backend/forge/settings.py backend/forge/urls.py backend/ai_authoring backend/tests/test_ai_authoring.py docs/README.md docs/architecture.md docs/features/ai-authoring.md docs/CHANGELOG.md && git commit -m "feat: add cli-backed ai authoring"`
   failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
   `.git/index.lock` is not present.
+
+---
+
+# Plan - Scaffold Frontend App And API State
+
+## Goal
+Create the Next.js frontend scaffold with a `/builder` shell, MUI theme, typed trailing-slash API client, Redux builder state, and Docker Compose frontend service.
+
+## Checklist
+- [x] Confirm Task 8 frontend scaffold requirements against the backend API contract and current serializers.
+- [x] Create frontend package, TypeScript, Next, and Vitest configuration needed to run tests.
+- [x] Write failing frontend tests for canonical API URL emission and builder slice state loading.
+- [x] Implement typed API types/client and Redux builder store to satisfy the tests.
+- [x] Add the MUI theme, app providers, root redirect, and `/builder` scaffold shell.
+- [x] Add the frontend service to Docker Compose.
+- [x] Update human-facing docs and changelog for the frontend scaffold.
+- [x] Run integration checks for related frontend/API references.
+- [x] Run available verification and record any dependency or sandbox blockers.
+- [x] Append a `HANDOFF.md` section for this task.
+- [ ] Commit the frontend scaffold if Git metadata writes are available.
+
+## Out of scope
+- Full resource library, React Flow canvas, side-panel editor, upgrade panel, and AI authoring panel UI.
+- Authentication screens or organization/team switching UI.
+- Backend API changes or changes to request/response payload contracts.
+- Production deployment hardening beyond local Docker Compose service wiring.
+
+## Verification Notes
+
+- Red dependency-free API test before implementation: `cd frontend && node --test src/lib/api/client.node.test.ts`
+  failed with `ERR_MODULE_NOT_FOUND` for `frontend/src/lib/api/client.ts`, confirming
+  the canonical API client behavior was not implemented yet.
+- Package-level red test run before implementation: `cd frontend && npm test`
+  failed because `vitest` was not installed in this workspace.
+- Dependency install attempt: `cd frontend && npm install` produced no output and
+  remained open without creating `node_modules/` or `package-lock.json`; process
+  listing and `pkill` are blocked by sandbox permissions, so the session could
+  not be terminated from this environment.
+- Green dependency-free API test after implementation: `cd frontend && node --test src/lib/api/client.node.test.ts`
+  passed with 2 tests.
+- Full frontend test command after implementation: `cd frontend && npm test`
+  passed with 2 test files and 4 tests after adding ignored local symlinks to a
+  compatible cached sibling `node_modules` toolchain. No dependency files are
+  committed.
+- Frontend build command after implementation: `cd frontend && npm run build`
+  passed; Next.js reported `/builder` as a static route.
+- Browser smoke test is blocked because the sandbox rejects local TCP listeners:
+  `next dev -H 0.0.0.0 -p 3000` and `next dev -H 127.0.0.1 -p 3000`
+  both fail with `listen EPERM`.
+- Compose service check passed: `docker compose config --services` returned
+  `db`, `backend`, and `frontend`.
+- Whitespace check passed: `git diff --check`.
+- Integration search completed with
+  `rg -n "/api/(library/resources|agents)|toApiUrl|loadBuilderData|ForgeShell|/builder|frontend" frontend docs API.md ARCHITECTURE.md docker-compose.yml`;
+  the frontend scaffold consumes existing resource and agent list endpoints and
+  no backend API surface changes were needed.
+- Commit attempt:
+  `git add .gitignore PLAN.md HANDOFF.md docker-compose.yml docs/README.md docs/features/builder-ui.md docs/CHANGELOG.md frontend/... && git commit -m "feat: scaffold forge frontend"`
+  failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
+  `.git/index.lock` is not present.
