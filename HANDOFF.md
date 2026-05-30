@@ -168,7 +168,7 @@ Linked from `docs/README.md` and added a CHANGELOG entry.
 - `frontend/src/store/builderSlice.tenancy.test.ts` (new) — regression test: org is sourced from tenancy context even with zero agents
 - `frontend/src/components/layout/ForgeShell.tsx` — `AuthoringPanel` now receives `organizationId` from builder state instead of `selectedAgent?.organizationId`
 - `PLAN.md`, `docs/CHANGELOG.md`, `docs/features/builder-ui.md`
-- Commits: `8f3c2a1` (the generated `frontend/package-lock.json` + the two docs files) and `e8958f3` (the code changes: `builderSlice.ts`, `builderSlice.test.ts`, `builderSlice.tenancy.test.ts`, `ForgeShell.tsx`, `PLAN.md`). The lockfile/docs landed in a separate earlier commit, so they are not listed in `e8958f3`'s file set. `frontend/package.json` was unchanged (it already declared `@xyflow/react@^12.0.0`).
+- Commits (verified with `git log`): `f36ed98` ("Auto-commit before worktree operation" — Alfreds' automatic commit captured `frontend/package-lock.json` + `docs/CHANGELOG.md` + `docs/features/builder-ui.md` during this task) and `e8958f3` (code changes: `builderSlice.ts`, `builderSlice.test.ts`, `builderSlice.tenancy.test.ts`, `ForgeShell.tsx`, `PLAN.md`), plus follow-up doc commits for this HANDOFF/PLAN. The lockfile/docs are in `f36ed98`, so they are not in `e8958f3`'s file set. `frontend/package.json` was unchanged (it already declared `@xyflow/react@^12.0.0`).
 
 **Docs updated:** `docs/CHANGELOG.md`, `docs/features/builder-ui.md` (added a Dependencies section + the tenancy-org behavior).
 
