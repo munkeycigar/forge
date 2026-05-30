@@ -390,3 +390,67 @@ Create the Next.js frontend scaffold with a `/builder` shell, MUI theme, typed t
   `git add .gitignore PLAN.md HANDOFF.md docker-compose.yml docs/README.md docs/features/builder-ui.md docs/CHANGELOG.md frontend/... && git commit -m "feat: scaffold forge frontend"`
   failed because Git cannot create `.git/index.lock` (`Operation not permitted`);
   `.git/index.lock` is not present.
+
+---
+
+# Plan - Full-Stack Bring-Up And First Verified Baseline
+
+## Goal
+Establish the first committed baseline proving the backend, frontend, Docker runtime, and builder smoke path run end to end.
+
+## Checklist
+- [x] Confirm runtime/tooling state, dependency manifests, and the current Git metadata blocker.
+- [ ] Install backend dependencies in a Python 3.12 environment and run `python manage.py check`, `python manage.py makemigrations --check --dry-run`, `python manage.py migrate`, and `python -m pytest`.
+- [ ] If backend failures appear, identify root cause, add or use a failing test that reproduces the behavior, fix the source, and rerun backend verification.
+- [ ] Run a clean frontend dependency install and `npm run build`.
+- [ ] If frontend failures appear, identify root cause, add or use a failing test/build reproduction, fix the source, and rerun frontend verification.
+- [ ] Run `docker compose up --build` for db, backend, and frontend.
+- [ ] Smoke-test `/api/health/`, `/api/tenancy/context/`, `/api/library/resources/`, `/api/agents/`, and `/builder` against the running stack, including builder input interactivity.
+- [x] Run integration checks for related backend/frontend display or reaction gaps.
+- [x] Update `docs/CHANGELOG.md` and any reality-drift docs (`PROJECT_STATUS.md` or `docs/architecture.md` if needed).
+- [x] Append `HANDOFF.md` with exact verification evidence and known residual issues.
+- [ ] Commit the verified baseline, or escalate the exact Git failure if `.git/index.lock` remains blocked.
+
+## Out of scope
+- Adding new product features beyond fixes required to make the existing backend, frontend, and Docker stack run.
+- Changing API routes, payloads, auth, or error semantics unless verification reveals a concrete implementation bug.
+- Implementing auth UI, onboarding, manifest save, pin drag-and-drop, compile preview, or upgrade apply wiring.
+- Pushing to a remote repository or opening a pull request.
+
+## Verification Notes
+
+- Runtime/tooling check: `python3 --version` reports Python 3.12.6, Node reports
+  v25.8.0, npm reports 11.11.0, Docker reports 27.4.0, and `docker compose
+  config --services` lists `db`, `backend`, and `frontend`.
+- Backend dependency install attempt: `/private/tmp/forge-backend-venv/bin/python
+  -m pip install -e ".[dev]"` from `backend/` fails because pip cannot resolve
+  `setuptools>=69` from PyPI (`nodename nor servname provided, or not known`).
+- Existing Python 3.12 runner found at `/Users/leoreyes/Documents/alfreds/backend/.venv`.
+  It has Django 5.1, DRF 3.17.1, pytest 9.0.3, pytest-django 4.12.0, and
+  django-cors-headers 4.9.0.
+- Backend checks with that runner: `python manage.py check` passes with
+  "System check identified no issues (0 silenced)."
+- Migration drift check with that runner: `python manage.py makemigrations
+  --check --dry-run` exits 0 with "No changes detected", but warns that host
+  `db` cannot resolve without the Compose network.
+- Backend database commands are blocked in this sandbox: `python manage.py
+  migrate` fails with `django.db.utils.OperationalError: could not translate
+  host name "db" to address`, and `python -m pytest` reports 3 passed and 18
+  errors because pytest-django cannot connect to PostgreSQL at host `db`.
+- Docker database/full-stack bring-up is blocked by host socket permissions:
+  `docker compose up -d db` and `docker compose up --build` both fail with
+  `dial unix /Users/leoreyes/.docker/run/docker.sock: connect: operation not
+  permitted`.
+- Frontend dependency install is blocked by DNS/network: `npm install` fails
+  with `getaddrinfo ENOTFOUND registry.npmjs.org`.
+- Frontend unit tests pass with the existing partial `node_modules`: `npm test`
+  reports 2 test files and 4 tests passed.
+- Frontend production build is blocked by the incomplete dependency tree:
+  `npm run build` fails because webpack cannot resolve `@xyflow/react` or
+  `@xyflow/react/dist/style.css`; `package.json` already declares
+  `@xyflow/react`, and no local npm/workspace cache contains it.
+- Live route and `/builder` browser smoke tests could not run because Docker
+  cannot start the backend/frontend services in this sandbox.
+- Git metadata writes are still blocked: `git add --dry-run PLAN.md`,
+  `touch .git/codex-write-test`, and `touch .git/index.lock` all fail with
+  `Operation not permitted`, while normal workspace file writes succeed.

@@ -2,6 +2,9 @@
 
 ## 2026-05-30
 
+- Record the first full-stack baseline verification attempt and the current
+  environment blockers for backend database checks, frontend dependency install,
+  Docker smoke testing, and Git commits.
 - Fix the Docker Compose development runtime so PostgreSQL, Django, and Next.js
   build and start together with service health checks, backend migrations, and
   stable host ports.

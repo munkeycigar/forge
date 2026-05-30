@@ -109,3 +109,13 @@
 **What was done:** Added a complete local Docker Compose runtime with PostgreSQL, backend, and frontend services. Backend startup now waits for Postgres, runs migrations, and exposes a health check. Frontend startup uses a dedicated Node image, named dependency/build volumes, and proxies `/api/` calls to the backend container.
 
 **For next agent:** Verify with `docker compose config`, then `docker compose up --build`. If the Docker daemon is unavailable in the sandbox, rerun the full build on the host.
+
+## Coding Agent — Full-Stack Bring-Up And First Verified Baseline
+
+**Files changed:** `PLAN.md`, `PROJECT_STATUS.md`, `docs/CHANGELOG.md`, `HANDOFF.md`
+
+**Docs updated:** `docs/CHANGELOG.md`
+
+**What was done:** Attempted the first full-stack baseline verification and isolated the remaining blockers to host environment access rather than source changes. Django `manage.py check` passes in `/Users/leoreyes/Documents/alfreds/backend/.venv`, `makemigrations --check --dry-run` reports no changes, and frontend unit tests pass, but database-backed backend checks, clean npm install/build, Docker smoke testing, and commit are blocked by sandbox/host permissions or DNS.
+
+**For next agent:** Host/user action is needed before this task can meet acceptance criteria. Docker socket access must allow `docker compose up --build`; package registry DNS/network must allow `pip install -e ".[dev]"` and `npm install`; and `.git/` must become writable enough for Git to create `.git/index.lock`. After that, rerun the exact baseline commands from `PLAN.md`; no code fix has been applied because no reproducible source-level failure was reached.
