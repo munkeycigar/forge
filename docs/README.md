@@ -24,10 +24,23 @@ Start the backend, frontend, and PostgreSQL services:
 docker compose up --build
 ```
 
+The local Compose runtime exposes:
+
+- Frontend builder: `http://localhost:52144/builder`
+- Backend API: `http://localhost:52143/api/`
+- Backend health check: `http://localhost:52143/api/health/`
+- PostgreSQL: `localhost:52145` with database/user/password `forge`
+
 Backend API routes are served under `/api/`. The current backend exposes health,
 tenancy, resource library, agent manifest/compiler, assisted upgrade, and AI
 authoring routes. The Next.js frontend serves the builder scaffold at
 `/builder`.
+
+The current builder loads resources and agents, shows a searchable library,
+renders the selected agent on a React Flow canvas, displays a read-only manifest
+inspector, submits AI authoring jobs, and displays upgrade rows from builder
+state. Manifest save, resource pinning, compile preview, and upgrade apply
+actions are backend-supported but not yet wired through the UI.
 
 Configure AI authoring with a host-authenticated CLI command:
 

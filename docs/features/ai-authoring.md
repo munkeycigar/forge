@@ -29,6 +29,8 @@ timed-out runs return user-visible errors and leave existing data unchanged.
 
 The backend invokes the configured CLI with `start_new_session=True` so Django
 development-server signal handlers cannot interfere with subprocess output.
+Jobs run synchronously in the current v1 implementation and persist the final
+`succeeded` or `failed` state before the API response is returned.
 
 ## Configuration
 

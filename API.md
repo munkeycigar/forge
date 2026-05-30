@@ -14,7 +14,7 @@ use canonical trailing slashes.
 ## Authentication
 
 `GET /api/health/` is public. All other v1 API routes require an authenticated
-user once auth is implemented.
+user through Django REST Framework session or basic authentication.
 
 Tenant-owned responses must be scoped to the acting user's organization
 membership and optional team permissions. Cross-tenant reads, writes,
@@ -44,9 +44,11 @@ or mutation.
 IDs are UUID strings unless an implementation task explicitly documents a
 different generated identifier.
 
-### Health Check
+### GET `/api/health/`
 
-`GET /api/health/` returns:
+Health check.
+
+Response `200`:
 
 ```json
 {
@@ -54,7 +56,11 @@ different generated identifier.
 }
 ```
 
-### Tenancy Context
+### GET `/api/tenancy/context/`
+
+Returns organization and team memberships for the authenticated user.
+
+Response `200`:
 
 ```json
 {
@@ -77,13 +83,61 @@ different generated identifier.
 
 `role` is one of `owner`, `admin`, `editor`, or `viewer`.
 
-### Resource
+### GET `/api/library/resources/`
+
+Lists resources visible through the authenticated user's organization
+memberships.
+
+Response `200`:
+
+```json
+[
+  {
+    "id": "uuid",
+    "organization": "uuid",
+    "team": null,
+    "resource_type": "skill",
+    "title": "Test Authoring",
+    "description": "Writes focused regression tests",
+    "latest_version": {
+      "id": "uuid",
+      "version_number": 1,
+      "body": "Always write focused tests first.",
+      "schema": {},
+      "change_summary": "Initial version",
+      "created_at": "2026-05-29T00:00:00Z"
+    },
+    "created_at": "2026-05-29T00:00:00Z",
+    "updated_at": "2026-05-29T00:00:00Z"
+  }
+]
+```
+
+### POST `/api/library/resources/`
+
+Creates a tenant-owned resource and its initial immutable version.
+
+Request:
+
+```json
+{
+  "organization": "uuid",
+  "team": null,
+  "resource_type": "skill",
+  "title": "Test Authoring",
+  "description": "Writes focused regression tests",
+  "body": "Always write focused tests first.",
+  "schema": {}
+}
+```
+
+Response `201`:
 
 ```json
 {
   "id": "uuid",
   "organization": "uuid",
-  "team": "uuid-or-null",
+  "team": null,
   "resource_type": "skill",
   "title": "Test Authoring",
   "description": "Writes focused regression tests",
@@ -101,36 +155,143 @@ different generated identifier.
 ```
 
 `resource_type` is one of `skill`, `ruleset`, or `tool`.
-`POST /api/library/resources/` accepts the resource fields plus `body` and
-`schema` for the initial immutable version.
 
-### Resource Version
+### GET `/api/library/resources/{id}/`
+
+Retrieves one visible resource.
+
+Response `200`: the same resource object returned by
+`GET /api/library/resources/`. Cross-tenant resources return `404`.
+
+### GET `/api/library/resources/{id}/versions/`
+
+Lists immutable versions for one visible resource, newest first.
+
+Response `200`:
+
+```json
+[
+  {
+    "id": "uuid",
+    "version_number": 2,
+    "body": "Always write focused tests first, then implement.",
+    "schema": {},
+    "change_summary": "Clarify testing order",
+    "created_at": "2026-05-29T00:00:00Z"
+  },
+  {
+    "id": "uuid",
+    "version_number": 1,
+    "body": "Always write focused tests first.",
+    "schema": {},
+    "change_summary": "Initial version",
+    "created_at": "2026-05-29T00:00:00Z"
+  }
+]
+```
+
+### POST `/api/library/resources/{id}/versions/`
+
+Creates the next immutable version without mutating prior versions.
+
+Request:
+
+```json
+{
+  "body": "Always write focused tests first, then implement.",
+  "schema": {},
+  "change_summary": "Clarify testing order"
+}
+```
+
+Response `201`:
 
 ```json
 {
   "id": "uuid",
-  "version_number": 3,
-  "body": "Long-form instructions or schema notes",
+  "version_number": 2,
+  "body": "Always write focused tests first, then implement.",
   "schema": {},
-  "change_summary": "Add stricter TDD guidance",
+  "change_summary": "Clarify testing order",
   "created_at": "2026-05-29T00:00:00Z"
 }
 ```
 
-Resource versions are immutable after creation.
-`POST /api/library/resources/{id}/versions/` accepts `body`, `schema`, and
-`change_summary`, then creates the next version number without mutating prior
-versions.
+### GET `/api/agents/`
 
-### Agent Manifest
+Lists visible agent manifests.
+
+Response `200`:
+
+```json
+[
+  {
+    "id": "uuid",
+    "organizationId": "uuid",
+    "teamId": null,
+    "name": "Software Development Agent",
+    "role": "You are a senior software engineer.",
+    "instructions": "Follow the team's engineering standards.",
+    "pins": [
+      {
+        "id": "uuid",
+        "resourceId": "uuid",
+        "resourceVersionId": "uuid",
+        "resourceType": "skill",
+        "sortOrder": 0
+      }
+    ],
+    "canvas": {
+      "nodes": [],
+      "edges": []
+    },
+    "compilationSettings": {
+      "includeToolSchemas": true
+    },
+    "createdAt": "2026-05-29T00:00:00Z",
+    "updatedAt": "2026-05-29T00:00:00Z"
+  }
+]
+```
+
+### POST `/api/agents/`
+
+Creates an agent manifest and optional exact resource-version pins.
+
+Request:
+
+```json
+{
+  "organizationId": "uuid",
+  "teamId": null,
+  "name": "Software Development Agent",
+  "role": "You are a senior software engineer.",
+  "instructions": "Follow the team's engineering standards.",
+  "pins": [
+    {
+      "resourceVersionId": "uuid",
+      "sortOrder": 0
+    }
+  ],
+  "canvas": {
+    "nodes": [],
+    "edges": []
+  },
+  "compilationSettings": {
+    "includeToolSchemas": true
+  }
+}
+```
+
+Response `201`:
 
 ```json
 {
   "id": "uuid",
   "organizationId": "uuid",
-  "teamId": "uuid-or-null",
+  "teamId": null,
   "name": "Software Development Agent",
-  "role": "You are a senior software engineer...",
+  "role": "You are a senior software engineer.",
   "instructions": "Follow the team's engineering standards.",
   "pins": [
     {
@@ -153,46 +314,91 @@ versions.
 }
 ```
 
-`POST /api/agents/` accepts the same manifest shape without read-only timestamp
-fields. Each pin must include `resourceVersionId`; `sortOrder` is optional and
-defaults to `0`. `PATCH /api/agents/{id}/` updates manifest fields and replaces
-the full pin set when `pins` is present.
+Each submitted pin must include `resourceVersionId`; `sortOrder` is optional and
+defaults to `0`.
 
-### Compile Response
+### GET `/api/agents/{id}/`
 
-`POST /api/agents/{id}/compile/` creates a persisted compiled prompt snapshot
-and returns:
+Retrieves one visible agent manifest.
+
+Response `200`: the same agent object returned by `GET /api/agents/`.
+Cross-tenant agents return `404`.
+
+### PATCH `/api/agents/{id}/`
+
+Updates manifest fields. If `pins` is present, the full pin set is replaced.
+
+Request:
+
+```json
+{
+  "name": "Review Agent",
+  "instructions": "Focus on correctness and missing tests.",
+  "pins": [
+    {
+      "resourceVersionId": "uuid",
+      "sortOrder": 0
+    }
+  ]
+}
+```
+
+Response `200`: the updated agent object.
+
+### POST `/api/agents/{id}/compile/`
+
+Compiles the agent using pinned resource versions. The backend persists a
+compiled prompt snapshot with the source manifest metadata; the API response
+returns the portable prompt and source version IDs.
+
+Request:
+
+```json
+{}
+```
+
+Response `201`:
 
 ```json
 {
   "agentId": "uuid",
-  "compiledPrompt": "portable system prompt",
+  "compiledPrompt": "# Agent\nName: Review Agent\n\n# Role\nYou review code.\n",
   "sourceVersionIds": ["uuid"],
   "compiledAt": "2026-05-29T00:00:00Z"
 }
 ```
 
-### Upgrade Reference
+### GET `/api/agents/{id}/upgrades/`
+
+Lists outdated pinned references for one visible agent.
+
+Response `200`:
 
 ```json
-{
-  "pinId": "uuid",
-  "resourceId": "uuid",
-  "currentVersionId": "uuid",
-  "latestVersionId": "uuid",
-  "resourceName": "Test Authoring",
-  "resourceType": "skill",
-  "diff": {
-    "fromVersion": 1,
-    "toVersion": 3,
-    "summary": "Human-readable change summary",
-    "unifiedDiff": "--- v1\n+++ v3\n@@ ...\n"
+[
+  {
+    "pinId": "uuid",
+    "resourceId": "uuid",
+    "currentVersionId": "uuid",
+    "latestVersionId": "uuid",
+    "resourceName": "Test Authoring",
+    "resourceType": "skill",
+    "diff": {
+      "fromVersion": 1,
+      "toVersion": 2,
+      "summary": "Clarify testing order",
+      "unifiedDiff": "--- v1\n+++ v2\n@@ -1 +1 @@\n-Always write focused tests first.\n+Always write focused tests first, then implement.\n"
+    }
   }
-}
+]
 ```
 
-`POST /api/agents/{id}/upgrades/apply/` accepts selected pin upgrades. Each
-target version must be a newer version of the same resource as the current pin:
+### POST `/api/agents/{id}/upgrades/apply/`
+
+Applies selected pin upgrades. Each target version must be a newer version of
+the same resource as the current pin.
+
+Request:
 
 ```json
 {
@@ -202,7 +408,7 @@ target version must be a newer version of the same resource as the current pin:
 }
 ```
 
-It returns the updated pins:
+Response `200`:
 
 ```json
 {
@@ -218,15 +424,106 @@ It returns the updated pins:
 }
 ```
 
-### AI Job
+### POST `/api/ai/generate-agent/`
+
+Runs the configured host-authenticated CLI provider for draft-agent generation
+and records the synchronous job result.
+
+Request:
+
+```json
+{
+  "organization": "uuid",
+  "intent": "Review pull requests for correctness and missing tests."
+}
+```
+
+Response `201`:
 
 ```json
 {
   "id": "uuid",
   "type": "generate_agent",
   "status": "succeeded",
-  "input": {},
-  "result": null,
+  "input": {
+    "intent": "Review pull requests for correctness and missing tests."
+  },
+  "result": {
+    "title": "Review Agent",
+    "role": "You review code.",
+    "instructions": "Focus on correctness and missing tests.",
+    "resources": []
+  },
+  "error": null,
+  "createdAt": "2026-05-29T00:00:00Z",
+  "updatedAt": "2026-05-29T00:00:00Z"
+}
+```
+
+`result` contains the validated draft-agent JSON returned by the provider,
+including string `title`, `role`, and `instructions` fields plus a `resources`
+list.
+
+### POST `/api/ai/expand-resource/`
+
+Runs the configured CLI provider for targeted resource expansion. On success,
+the backend creates a new immutable resource version.
+
+Request:
+
+```json
+{
+  "resource": "uuid",
+  "instruction": "Add test-review guidance."
+}
+```
+
+Response `201`:
+
+```json
+{
+  "id": "uuid",
+  "type": "expand_resource",
+  "status": "succeeded",
+  "input": {
+    "resourceId": "uuid",
+    "instruction": "Add test-review guidance."
+  },
+  "result": {
+    "resourceId": "uuid",
+    "newVersionId": "uuid",
+    "newVersionNumber": 2
+  },
+  "error": null,
+  "createdAt": "2026-05-29T00:00:00Z",
+  "updatedAt": "2026-05-29T00:00:00Z"
+}
+```
+
+Provider failures, timeouts, malformed JSON, or generated output missing required
+fields create a failed job with `result: null` and do not mutate existing
+resource versions.
+
+### GET `/api/ai/jobs/{id}/`
+
+Retrieves one visible AI authoring job.
+
+Response `200`:
+
+```json
+{
+  "id": "uuid",
+  "type": "generate_agent",
+  "status": "succeeded",
+  "input": {
+    "intent": "Review pull requests for correctness and missing tests."
+  },
+  "result": {
+    "title": "Review Agent",
+    "role": "You review code.",
+    "instructions": "Focus on correctness and missing tests.",
+    "resources": []
+  },
   "error": null,
   "createdAt": "2026-05-29T00:00:00Z",
   "updatedAt": "2026-05-29T00:00:00Z"
@@ -236,55 +533,21 @@ It returns the updated pins:
 `type` is one of `generate_agent` or `expand_resource`. `status` is one of
 `queued`, `running`, `succeeded`, or `failed`.
 
-`POST /api/ai/generate-agent/` accepts:
-
-```json
-{
-  "organization": "uuid",
-  "intent": "Review pull requests for correctness and missing tests."
-}
-```
-
-It calls the configured host-authenticated CLI provider and returns a completed
-AI job. On success, `result` contains the validated draft-agent JSON returned by
-the provider, including string `title`, `role`, and `instructions` fields plus a
-`resources` list.
-
-`POST /api/ai/expand-resource/` accepts:
-
-```json
-{
-  "resource": "uuid",
-  "instruction": "Add test-review guidance."
-}
-```
-
-It calls the configured CLI provider and, only after validating provider output,
-creates a new immutable `ResourceVersion`. On success, `result` contains:
-
-```json
-{
-  "resourceId": "uuid",
-  "newVersionId": "uuid",
-  "newVersionNumber": 2
-}
-```
-
-Provider failures, timeouts, malformed JSON, or generated output missing required
-fields create a failed job with `result: null` and do not mutate existing
-resource versions.
-
 ## Error Model
 
-Errors use a consistent JSON envelope:
+Errors use Django REST Framework response shapes. Field validation errors return
+field-keyed lists, object validation errors may return `non_field_errors`, and
+permission/authentication errors return `detail`.
 
 ```json
 {
-  "error": {
-    "code": "forbidden",
-    "message": "You do not have access to this resource.",
-    "details": {}
-  }
+  "organizationId": ["User cannot access this organization."]
+}
+```
+
+```json
+{
+  "detail": "User cannot upgrade this agent."
 }
 ```
 
@@ -294,8 +557,7 @@ Status-code conventions:
 - `401` - authentication required
 - `403` - authenticated but not authorized for tenant/resource scope
 - `404` - resource not found or not visible to the acting user
-- `409` - version conflict, stale upgrade target, or immutable-version mutation
-- `422` - structurally valid request that cannot be compiled or applied
+- `409` - stale or non-newer upgrade target
 - `500` - unexpected server error
 
 ## Webhooks / Events
@@ -305,35 +567,11 @@ No outbound webhooks are planned for v1.
 ## Rate Limits
 
 Rate limits are not finalized. AI authoring endpoints should be treated as the
-first candidates for per-user and per-organization throttling once implementation
-lands.
+first candidates for per-user and per-organization throttling when production
+hardening lands.
 
 ## Versioning
 
 The initial API has no URL version prefix beyond `/api/`. Breaking changes must
 be documented here before they are implemented. Resource versioning is a product
 feature and is separate from API versioning.
-
-## Examples
-
-Compile an agent:
-
-```http
-POST /api/agents/00000000-0000-0000-0000-000000000001/compile/
-Content-Type: application/json
-
-{}
-```
-
-Create a new resource version:
-
-```http
-POST /api/library/resources/00000000-0000-0000-0000-000000000002/versions/
-Content-Type: application/json
-
-{
-  "body": "Updated instructions",
-  "schema": {},
-  "change_summary": "Clarify testing expectations."
-}
-```

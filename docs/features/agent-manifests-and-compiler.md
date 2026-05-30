@@ -14,7 +14,9 @@ so the builder can round-trip the user's structure.
 
 The compiler resolves pinned versions in deterministic order and returns a
 portable system prompt. It records a compiled prompt snapshot containing the
-prompt, source version IDs, and source manifest metadata. Missing, deleted,
+prompt, source version IDs, and source manifest metadata. The compile API
+returns the agent ID, compiled prompt, source version IDs, and compile time;
+manifest snapshot metadata is persisted internally. Missing, deleted,
 inaccessible, or unauthorized pins return explicit errors.
 
 ## User Workflow

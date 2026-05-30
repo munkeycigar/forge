@@ -5,8 +5,10 @@ a side-panel editor.
 
 ## User Workflow
 
-Users browse resources, attach exact versions to an agent, select canvas cards,
-edit details in the side panel, and save layout changes as manifest metadata.
+Users browse resources, inspect exact pinned versions on an agent, select canvas
+cards, review manifest details in the side panel, and submit AI authoring
+requests. Direct pinning, manifest editing, layout save, compile preview, and
+upgrade apply actions are backend-supported workflows that still need UI wiring.
 
 ## Current Builder UI
 
@@ -23,6 +25,8 @@ layout metadata exists.
 The right-side work stack keeps AI draft/expansion entry points above manifest
 editing and pin-upgrade status below it. Upgrade rows expose an explicit diff
 preview so outdated indicators stay visible without making the editor noisy.
+`ForgeShell` currently loads resources and agents; upgrade rows are displayed
+when present in Redux state but are not fetched automatically yet.
 
 ## UX Rules
 

@@ -1,49 +1,86 @@
-# Local development services for Forge.
-
 name: forge
 
 services:
   db:
-    image: postgres:16
+    image: postgres:16-alpine
+    ports:
+      - "52145:5432"
     environment:
       POSTGRES_DB: forge
       POSTGRES_USER: forge
       POSTGRES_PASSWORD: forge
-    ports:
-      - "5432:5432"
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
 
   backend:
     build:
-      context: .
+      context: ./backend
+    command: >
+      sh -c "python manage.py migrate &&
+      python manage.py runserver 0.0.0.0:8000"
     ports:
-      - "8000:8000"
+      - "52143:8000"
     volumes:
-      - ./backend:/app/backend
+      - ./backend:/app
     environment:
       DJANGO_DEBUG: "true"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0,backend"
       POSTGRES_DB: forge
       POSTGRES_USER: forge
       POSTGRES_PASSWORD: forge
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
+      CORS_ALLOWED_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000,http://localhost:52144,http://127.0.0.1:52144"
+      AI_CLI_COMMAND: "${AI_CLI_COMMAND:-echo {}}"
+      AI_CLI_TIMEOUT_SECONDS: "${AI_CLI_TIMEOUT_SECONDS:-90}"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=5)\"",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
 
   frontend:
-    image: node:20
-    working_dir: /app/frontend
-    command: sh -c "npm install && npm run dev"
+    build:
+      context: ./frontend
+    command: npm run dev
     ports:
-      - "3000:3000"
+      - "52144:3000"
     volumes:
-      - ./frontend:/app/frontend
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+      - frontend_next:/app/.next
     environment:
-      BACKEND_API_BASE: http://backend:8000
-      NEXT_PUBLIC_API_BASE: ""
+      PORT: "3000"
+      BACKEND_API_BASE: "http://backend:8000"
+      NEXT_TELEMETRY_DISABLED: "1"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"fetch('http://127.0.0.1:3000/builder').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))\"",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
 
 volumes:
-  postgres-data:
+  postgres_data:
+  frontend_node_modules:
+  frontend_next:

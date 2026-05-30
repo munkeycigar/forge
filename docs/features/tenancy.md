@@ -8,6 +8,7 @@ to a team.
 
 Users work inside one organization at a time. API responses only include records
 the current user can access through organization membership and team scope.
+All current non-health API routes require an authenticated user.
 
 ## Maintainer Notes
 

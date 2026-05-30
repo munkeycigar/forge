@@ -9,9 +9,11 @@ preview a version diff, upgrade one pinned reference, or bulk upgrade selected
 agents.
 
 The builder shell includes an upgrade status panel below the manifest editor.
-When pins are outdated, each row shows the resource, type, current-to-latest
-version span, latest summary, and an expandable unified diff preview. When no
-pins are outdated, the panel shows a quiet current-state indicator.
+When upgrade rows are present in builder state, each row shows the resource,
+type, current-to-latest version span, latest summary, and an expandable unified
+diff preview. When no rows are present, the panel shows a quiet current-state
+indicator. Fetching outdated rows for the selected agent and applying upgrades
+from the UI are follow-on wiring tasks.
 
 ## Maintainer Notes
 

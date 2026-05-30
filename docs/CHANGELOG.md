@@ -1,7 +1,15 @@
 # Changelog
 
+## 2026-05-30
+
+- Fix the Docker Compose development runtime so PostgreSQL, Django, and Next.js
+  build and start together with service health checks, backend migrations, and
+  stable host ports.
+
 ## 2026-05-29
 
+- Document the implemented API request/response examples, current builder
+  capabilities, QA routes, and regression commands for maintainers.
 - Add frontend AI authoring and assisted-upgrade panels to the builder shell,
   including AI job entry forms, upgrade counts, and expandable diff previews.
 - Add the core hybrid builder workspace with a searchable resource library,

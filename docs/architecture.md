@@ -41,6 +41,12 @@ side panel handles long-form text and JSON schema editing.
 Frontend API calls use canonical trailing-slash URLs under `/api/` to avoid
 proxy and Django redirect chains.
 
+The current `/builder` route is a first usable inspection surface. It fetches
+resources and agents, renders a searchable library, displays saved or fallback
+canvas graph data, shows manifest fields read-only in the side panel, and lets
+users submit AI draft/expansion requests. Upgrade rows can be displayed from
+builder state; automatic upgrade fetching and apply actions are still pending.
+
 ## Data Flow
 
 Users create or edit library resources. Each edit creates a new immutable

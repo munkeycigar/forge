@@ -93,3 +93,19 @@
 **What was designed/built:** Added a right-side builder stack with AI authoring above the manifest editor and upgrade status below it. The AI panel has draft-agent and resource-expansion modes that submit to the existing AI endpoints, and the upgrade panel shows current/outdated status with expandable unified diff previews.
 
 **For next agent:** `AuthoringPanel` receives `organizationId` and `resources` from `ForgeShell` and posts to `ai/generate-agent` and `ai/expand-resource` with typed request shapes. `UpgradePanel` consumes Redux `upgrades`; the remaining coding task is to fetch `GET /api/agents/{id}/upgrades/` when the selected agent changes and dispatch `setUpgrades`. Verification: `npm test` passes with 4 tests and `git diff --check` is clean. `npm run build` is still blocked before this slice compiles because local `node_modules` is missing `@xyflow/react`; TypeScript also reports the same missing module plus pre-existing project issues in `AgentCanvas.tsx` and `client.node.test.ts`. [HANDOFF:coding] [HANDOFF:testing]
+
+## Testing Agent — Update API docs and run regression pass
+
+**Test files written:** None; this slice updated documentation and ran the requested regression commands.
+
+**Results:** `git diff --check` passed. `frontend` unit tests passed (`npm test`: 2 files, 4 tests). Required backend commands did not run successfully in this workspace: `python manage.py check` and `python -m pytest` both failed immediately because `python` is not installed; `/opt/homebrew/bin/python3 manage.py check` also failed with `ModuleNotFoundError: No module named 'django'`, and `/opt/homebrew/bin/python3 -m pytest` failed with `No module named pytest`. Required `npm run build` failed because webpack cannot resolve `@xyflow/react` or `@xyflow/react/dist/style.css`.
+
+**For next agent:** Install backend dev dependencies in a Python environment where `python` resolves, then rerun `cd backend && python manage.py check && python -m pytest`. Repair frontend dependencies with a complete npm install that includes `@xyflow/react`, then rerun `cd frontend && npm run build`. Offline npm install is not sufficient in this workspace; it failed with `ENOTCACHED`. Commit is still blocked because Git cannot create `.git/index.lock` (`Operation not permitted`); `.git/index.lock` is not present.
+
+## Coding Agent — Fix Docker Compose Runtime
+
+**Files changed:** `docker-compose.yml`, `backend/Dockerfile`, `backend/.dockerignore`, `frontend/Dockerfile`, `frontend/.dockerignore`, `backend/forge/settings.py`, `docs/README.md`, `docs/CHANGELOG.md`, `HANDOFF.md`
+
+**What was done:** Added a complete local Docker Compose runtime with PostgreSQL, backend, and frontend services. Backend startup now waits for Postgres, runs migrations, and exposes a health check. Frontend startup uses a dedicated Node image, named dependency/build volumes, and proxies `/api/` calls to the backend container.
+
+**For next agent:** Verify with `docker compose config`, then `docker compose up --build`. If the Docker daemon is unavailable in the sandbox, rerun the full build on the host.

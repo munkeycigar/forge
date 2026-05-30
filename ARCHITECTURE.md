@@ -75,10 +75,18 @@ schema data only: name, description, and parameter JSON schema.
 9. AI authoring jobs call host-authenticated CLI providers, validate structured
    output, and save draft manifests or proposed new resource versions.
 
+The implemented v1 slice includes the Django apps for tenancy, resources,
+agents/compiler, assisted upgrades, and AI authoring. The Next.js builder can
+load resources and agents, display a searchable library, render a React Flow
+canvas from saved layout or fallback graph data, inspect manifests, submit AI
+authoring requests, and display upgrade rows supplied by builder state. Direct
+manifest editing, pin drag-and-drop, upgrade fetch/apply wiring, and dedicated
+onboarding flows are follow-on work.
+
 ## Auth & Permissions
 
-All endpoints except health checks require an authenticated user once auth is
-implemented. Tenant-owned records must be filtered by organization membership
+All endpoints except health checks require an authenticated user through Django
+REST Framework. Tenant-owned records must be filtered by organization membership
 and optional team scope before serialization. Service functions that read,
 write, compile, upgrade, or generate tenant-owned data must receive the acting
 user and enforce permissions at the service boundary.
@@ -123,7 +131,7 @@ role-specific `CLAUDE.*.md` file for their responsibility before changing code.
 
 ## Open Questions
 
-- Dedicated onboarding and test credential flows are deferred until auth
-  scaffolding lands.
-- Rate-limit values and production deployment details will be finalized when the
-  backend API implementation is in place.
+- Dedicated onboarding and test credential flows are deferred until auth UI lands.
+- Rate-limit values and production deployment details are still deferred.
+- Builder write flows for resource creation, pinning, manifest save, compile
+  preview, and upgrade application are not wired in the current frontend slice.
