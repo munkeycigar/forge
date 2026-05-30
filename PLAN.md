@@ -487,7 +487,7 @@ with zero agents can still generate a first draft.
 - [x] `npm test` passes (GREEN: 3 files, 5 tests)
 - [x] `ForgeShell` passes `organizationId` from builder state to `AuthoringPanel`
 - [x] `npm run build` + `npm test` pass after secondary fix
-- [x] Commit `package-lock.json` + code changes (lockfile+docs in `8f3c2a1`, code in `e8958f3`; node_modules confirmed not staged)
+- [x] Commit `package-lock.json` + code changes (lockfile+docs auto-committed in `f36ed98`, code in `e8958f3`; node_modules confirmed not staged)
 - [x] Update `docs/CHANGELOG.md` and `docs/features/builder-ui.md`
 - [x] Append `HANDOFF.md`
 
