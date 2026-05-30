@@ -2,6 +2,8 @@
 
 ## 2026-05-29
 
+- Add the core hybrid builder workspace with a searchable resource library,
+  React Flow canvas, and side-panel manifest editor.
 - Scaffold the Next.js frontend with `/builder`, MUI providers, Redux builder
   state, typed trailing-slash API helpers, and a Docker Compose frontend service.
 - Add CLI-backed AI authoring jobs for draft-agent generation and resource

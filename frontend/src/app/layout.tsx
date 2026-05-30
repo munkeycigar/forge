@@ -1,5 +1,6 @@
 // Root app shell for Forge's Next.js frontend.
 
+import "@xyflow/react/dist/style.css";
 import type { Metadata } from "next";
 import Providers from "./providers";
 

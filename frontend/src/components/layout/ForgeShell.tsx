@@ -1,22 +1,34 @@
 "use client";
 
-// Initial builder shell. Detailed library, canvas, and editor modules land in later tasks.
-
-import { Box, Chip, Divider, Stack, Typography } from "@mui/material";
-import { useSelector } from "react-redux";
-import type { RootState } from "@/store/store";
+import { useEffect } from "react";
+import { Box, Chip, LinearProgress, Stack, Typography } from "@mui/material";
+import { useDispatch, useSelector } from "react-redux";
+import AgentCanvas from "@/components/canvas/AgentCanvas";
+import SidePanelEditor from "@/components/editor/SidePanelEditor";
+import ResourceLibrary from "@/components/library/ResourceLibrary";
+import { loadBuilderData, selectNode } from "@/store/builderSlice";
+import type { AppDispatch, RootState } from "@/store/store";
 
 export default function ForgeShell() {
-  const { agents, resources, status } = useSelector((state: RootState) => state.builder);
+  const dispatch = useDispatch<AppDispatch>();
+  const { agents, error, resources, selectedAgentId, selectedNodeId, status } = useSelector(
+    (state: RootState) => state.builder
+  );
+  const selectedAgent = agents.find((agent) => agent.id === selectedAgentId) ?? agents[0] ?? null;
+
+  useEffect(() => {
+    void dispatch(loadBuilderData());
+  }, [dispatch]);
 
   return (
     <Box
       sx={{
-        minHeight: "100vh",
         bgcolor: "background.default",
         color: "text.primary",
         display: "grid",
-        gridTemplateRows: "auto 1fr"
+        gridTemplateRows: { xs: "auto 4px minmax(0, 1fr)", lg: "56px 4px minmax(0, 1fr)" },
+        height: { lg: "100vh" },
+        minHeight: "100vh"
       }}
     >
       <Box
@@ -31,7 +43,7 @@ export default function ForgeShell() {
           justifyContent: "space-between",
           minHeight: 56,
           px: 2,
-          py: 1
+          py: 0.75
         }}
       >
         <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
@@ -43,56 +55,34 @@ export default function ForgeShell() {
         <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
           <Chip label={`${resources.length} resources`} size="small" />
           <Chip label={`${agents.length} agents`} size="small" />
-          <Chip color={status === "failed" ? "error" : "primary"} label={status} size="small" />
+          <Chip
+            color={status === "failed" ? "error" : status === "loading" ? "primary" : "default"}
+            label={status === "failed" ? error ?? "failed" : status}
+            size="small"
+            sx={{ maxWidth: 220 }}
+          />
         </Stack>
       </Box>
+
+      <Box aria-hidden="true" sx={{ minHeight: 4 }}>{status === "loading" ? <LinearProgress /> : null}</Box>
 
       <Box
         component="main"
         sx={{
           display: "grid",
-          gap: 0,
-          gridTemplateColumns: { xs: "1fr", lg: "280px 1fr 320px" },
-          minHeight: 0
+          gridTemplateColumns: { xs: "1fr", lg: "280px minmax(0, 1fr) 360px" },
+          gridTemplateRows: { xs: "minmax(320px, auto) 520px minmax(440px, auto)", lg: "minmax(0, 1fr)" },
+          minHeight: 0,
+          overflow: { xs: "visible", lg: "hidden" }
         }}
       >
-        <WorkspacePane title="Library" detail="Versioned resources" />
-        <WorkspacePane title="Canvas" detail="Agent structure" emphasis />
-        <WorkspacePane title="Manifest" detail="Role, instructions, and pins" />
-      </Box>
-    </Box>
-  );
-}
-
-function WorkspacePane({
-  title,
-  detail,
-  emphasis = false
-}: {
-  title: string;
-  detail: string;
-  emphasis?: boolean;
-}) {
-  return (
-    <Box
-      sx={{
-        bgcolor: emphasis ? "#f9fafb" : "background.paper",
-        borderRight: { lg: "1px solid #dbe3ef" },
-        display: "grid",
-        gridTemplateRows: "48px auto 1fr",
-        minHeight: { xs: 220, lg: "calc(100vh - 56px)" }
-      }}
-    >
-      <Box sx={{ alignItems: "center", display: "flex", px: 2 }}>
-        <Typography component="h2" variant="h2">
-          {title}
-        </Typography>
-      </Box>
-      <Divider />
-      <Box sx={{ alignItems: "center", display: "flex", justifyContent: "center", p: 2 }}>
-        <Typography color="text.secondary" variant="body2">
-          {detail}
-        </Typography>
+        <ResourceLibrary resources={resources} />
+        <AgentCanvas
+          agent={selectedAgent}
+          selectedNodeId={selectedNodeId}
+          onSelectNode={(nodeId) => dispatch(selectNode(nodeId))}
+        />
+        <SidePanelEditor agent={selectedAgent} resources={resources} selectedNodeId={selectedNodeId} />
       </Box>
     </Box>
   );
