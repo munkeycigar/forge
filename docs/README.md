@@ -8,6 +8,12 @@ portable system prompt.
 Forge is for teams that want fast AI-assisted agent authoring without giving up
 reproducibility, reviewability, and precise manual control.
 
+## Guides
+
+- [Getting Started: from zero to a compiled agent](guides/getting-started.md) —
+  an end-to-end walkthrough for new team members, from `docker compose up` to a
+  compiled system prompt.
+
 ## Tech Stack
 
 - Frontend: Next.js, React, TypeScript, MUI, Redux Toolkit, React Flow

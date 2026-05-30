@@ -2,6 +2,10 @@
 
 ## 2026-05-30
 
+- Add an end-user "Getting Started" guide (`docs/guides/getting-started.md`)
+  covering startup, organization/team onboarding, versioned resources, agent
+  composition and pinning, manifest compilation, assisted upgrades, AI authoring,
+  and troubleshooting; link it from `docs/README.md`.
 - Record the first full-stack baseline verification attempt and the current
   environment blockers for backend database checks, frontend dependency install,
   Docker smoke testing, and Git commits.

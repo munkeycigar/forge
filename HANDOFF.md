@@ -119,3 +119,42 @@
 **What was done:** Attempted the first full-stack baseline verification and isolated the remaining blockers to host environment access rather than source changes. Django `manage.py check` passes in `/Users/leoreyes/Documents/alfreds/backend/.venv`, `makemigrations --check --dry-run` reports no changes, and frontend unit tests pass, but database-backed backend checks, clean npm install/build, Docker smoke testing, and commit are blocked by sandbox/host permissions or DNS.
 
 **For next agent:** Host/user action is needed before this task can meet acceptance criteria. Docker socket access must allow `docker compose up --build`; package registry DNS/network must allow `pip install -e ".[dev]"` and `npm install`; and `.git/` must become writable enough for Git to create `.git/index.lock`. After that, rerun the exact baseline commands from `PLAN.md`; no code fix has been applied because no reproducible source-level failure was reached.
+
+## Coding Agent — Write end-user "How to use Forge" guide
+**Files changed:**
+- `docs/guides/getting-started.md` (new) — the end-user walkthrough
+- `docs/README.md` (added a "Guides" section linking the new guide)
+- `docs/CHANGELOG.md` (added a 2026-05-30 entry)
+- `PLAN.guide.md` (new) — task plan/checklist for this slice
+- `HANDOFF.md` (this section)
+
+**Docs updated:** `docs/guides/getting-started.md`, `docs/README.md`, `docs/CHANGELOG.md`
+
+**What was done:** Added a cohesive, numbered end-user "Getting Started" guide
+taking a new team member from `docker compose up --build` to a compiled agent:
+startup + verified ports + `/builder`; organization/team scoping and onboarding
+via Django admin/fixtures/shell; creating versioned skill/ruleset/tool resources
+(tools are schema-only); editing -> new immutable version + version history;
+composing an agent (attach + pin exact versions + role/instructions); compiling
+via `POST /api/agents/{id}/compile/` and where to read `compiledPrompt`; assisted
+upgrades (badge + vX->vY diff + apply); AI authoring (generate-agent /
+expand-resource; validated draft; never executed); and a troubleshooting section.
+Linked from `docs/README.md` and added a CHANGELOG entry.
+
+**For next agent:**
+- Every route/command was cross-checked against `API.md`, `docker-compose.yml`,
+  and `CLAUDE.qa.md`. Ports: builder `52144`, API `52143`, db `52145`.
+- The guide is explicit that manifest save / resource pinning / compile preview /
+  upgrade fetch+apply are backend-supported but NOT yet wired in the UI (per
+  `docs/README.md` and `CLAUDE.qa.md`), and gives the API calls for those
+  actions. When the UI wires these, update steps 5-7 and the "What's API-driven
+  today vs. wired in the UI" section.
+- Onboarding (org/team/membership) is described via Django admin / fixtures /
+  shell, pointing at `backend/accounts/models.py` for exact field names rather
+  than hard-coding unverified fields, since there is no onboarding UI yet.
+- AI authoring section warns that the default Compose `AI_CLI_COMMAND` is a
+  placeholder (`echo {}`) that makes jobs fail until set to a real CLI (e.g.
+  `claude -p`).
+- Docs-only change; no backend/frontend code touched. Verify with file presence +
+  content (no build required). Suggested follow-up: add screenshots once a
+  verified running app is available, and fold `PLAN.guide.md` into any wrap-up.
