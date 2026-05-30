@@ -2,6 +2,14 @@
 
 ## 2026-05-30
 
+- Fix the non-interactive Builder UI: install the declared `@xyflow/react`
+  dependency with a committed `package-lock.json` so the `/builder` client bundle
+  resolves React Flow and the page hydrates. AI authoring Intent/Instruction
+  inputs now accept typed text again (the whole page previously failed to hydrate
+  because the statically imported canvas module was missing).
+- Source the AI authoring organization from tenancy context
+  (`/api/tenancy/context/`) instead of the selected agent, so "Generate draft"
+  enables on a fresh database with zero agents once an intent is entered.
 - Add an end-user "Getting Started" guide (`docs/guides/getting-started.md`)
   covering startup, organization/team onboarding, versioned resources, agent
   composition and pinning, manifest compilation, assisted upgrades, AI authoring,

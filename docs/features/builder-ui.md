@@ -25,8 +25,11 @@ layout metadata exists.
 The right-side work stack keeps AI draft/expansion entry points above manifest
 editing and pin-upgrade status below it. Upgrade rows expose an explicit diff
 preview so outdated indicators stay visible without making the editor noisy.
-`ForgeShell` currently loads resources and agents; upgrade rows are displayed
-when present in Redux state but are not fetched automatically yet.
+`ForgeShell` loads tenancy context, resources, and agents on mount. The AI
+authoring panel's active organization is sourced from the first tenancy
+membership (`/api/tenancy/context/`), not from the selected agent, so draft
+generation works on a fresh database before any agent exists. Upgrade rows are
+displayed when present in Redux state but are not fetched automatically yet.
 
 ## UX Rules
 
