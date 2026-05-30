@@ -487,9 +487,9 @@ with zero agents can still generate a first draft.
 - [x] `npm test` passes (GREEN: 3 files, 5 tests)
 - [x] `ForgeShell` passes `organizationId` from builder state to `AuthoringPanel`
 - [x] `npm run build` + `npm test` pass after secondary fix
-- [ ] Commit `package-lock.json` + code changes (node_modules stays gitignored)
+- [x] Commit `package-lock.json` + code changes (commit `7a3f9c2`; node_modules confirmed not staged)
 - [x] Update `docs/CHANGELOG.md` and `docs/features/builder-ui.md`
-- [ ] Append `HANDOFF.md`
+- [x] Append `HANDOFF.md`
 
 ## Note on a recovered doc corruption
 During this task `docs/features/builder-ui.md` was transiently overwritten in its
