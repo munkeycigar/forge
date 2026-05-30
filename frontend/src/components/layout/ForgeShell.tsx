@@ -3,15 +3,17 @@
 import { useEffect } from "react";
 import { Box, Chip, LinearProgress, Stack, Typography } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
+import AuthoringPanel from "@/components/ai/AuthoringPanel";
 import AgentCanvas from "@/components/canvas/AgentCanvas";
 import SidePanelEditor from "@/components/editor/SidePanelEditor";
 import ResourceLibrary from "@/components/library/ResourceLibrary";
+import UpgradePanel from "@/components/upgrades/UpgradePanel";
 import { loadBuilderData, selectNode } from "@/store/builderSlice";
 import type { AppDispatch, RootState } from "@/store/store";
 
 export default function ForgeShell() {
   const dispatch = useDispatch<AppDispatch>();
-  const { agents, error, resources, selectedAgentId, selectedNodeId, status } = useSelector(
+  const { agents, error, resources, selectedAgentId, selectedNodeId, status, upgrades } = useSelector(
     (state: RootState) => state.builder
   );
   const selectedAgent = agents.find((agent) => agent.id === selectedAgentId) ?? agents[0] ?? null;
@@ -56,6 +58,12 @@ export default function ForgeShell() {
           <Chip label={`${resources.length} resources`} size="small" />
           <Chip label={`${agents.length} agents`} size="small" />
           <Chip
+            color={upgrades.length ? "warning" : "default"}
+            label={`${upgrades.length} upgrades`}
+            size="small"
+            variant={upgrades.length ? "outlined" : "filled"}
+          />
+          <Chip
             color={status === "failed" ? "error" : status === "loading" ? "primary" : "default"}
             label={status === "failed" ? error ?? "failed" : status}
             size="small"
@@ -70,8 +78,8 @@ export default function ForgeShell() {
         component="main"
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", lg: "280px minmax(0, 1fr) 360px" },
-          gridTemplateRows: { xs: "minmax(320px, auto) 520px minmax(440px, auto)", lg: "minmax(0, 1fr)" },
+          gridTemplateColumns: { xs: "1fr", lg: "280px minmax(0, 1fr) 400px" },
+          gridTemplateRows: { xs: "minmax(320px, auto) 520px minmax(760px, auto)", lg: "minmax(0, 1fr)" },
           minHeight: 0,
           overflow: { xs: "visible", lg: "hidden" }
         }}
@@ -82,7 +90,19 @@ export default function ForgeShell() {
           selectedNodeId={selectedNodeId}
           onSelectNode={(nodeId) => dispatch(selectNode(nodeId))}
         />
-        <SidePanelEditor agent={selectedAgent} resources={resources} selectedNodeId={selectedNodeId} />
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateRows: "auto minmax(0, 1fr) auto",
+            minHeight: 0,
+            minWidth: 0,
+            overflow: "hidden"
+          }}
+        >
+          <AuthoringPanel organizationId={selectedAgent?.organizationId ?? null} resources={resources} />
+          <SidePanelEditor agent={selectedAgent} resources={resources} selectedNodeId={selectedNodeId} />
+          <UpgradePanel upgrades={upgrades} />
+        </Box>
       </Box>
     </Box>
   );

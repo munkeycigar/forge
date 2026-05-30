@@ -8,6 +8,11 @@ Forge shows outdated indicators when newer resource versions exist. Users can
 preview a version diff, upgrade one pinned reference, or bulk upgrade selected
 agents.
 
+The builder shell includes an upgrade status panel below the manifest editor.
+When pins are outdated, each row shows the resource, type, current-to-latest
+version span, latest summary, and an expandable unified diff preview. When no
+pins are outdated, the panel shows a quiet current-state indicator.
+
 ## Maintainer Notes
 
 Upgrade operations update agent manifests only. They must never modify immutable

@@ -98,6 +98,29 @@ export interface UpgradeRow {
   diff: UpgradeDiff;
 }
 
+export interface ApplyUpgradeSelection {
+  pinId: UUID;
+  targetVersionId: UUID;
+}
+
+export interface ApplyUpgradesRequest {
+  upgrades: ApplyUpgradeSelection[];
+}
+
+export interface ApplyUpgradesResponse {
+  pins: AgentPin[];
+}
+
+export interface GenerateAgentRequest {
+  organization: UUID;
+  intent: string;
+}
+
+export interface ExpandResourceRequest {
+  resource: UUID;
+  instruction: string;
+}
+
 export interface AiAuthoringJob {
   id: UUID;
   type: "generate_agent" | "expand_resource";

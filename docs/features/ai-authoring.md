@@ -9,6 +9,11 @@ Users describe the agent they want or request an expansion for a specific
 resource. Forge validates AI output before saving draft-agent job results or new
 resource versions.
 
+The builder shell includes an AI authoring panel above the manifest editor. It
+has separate draft-agent and resource-expansion modes, submits to the AI
+authoring endpoints, and surfaces the latest job status or request error in the
+panel.
+
 `POST /api/ai/generate-agent/` accepts an organization ID and intent. It returns
 an AI job whose successful result contains draft-agent JSON from the configured
 CLI provider.

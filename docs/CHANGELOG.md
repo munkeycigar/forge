@@ -2,6 +2,8 @@
 
 ## 2026-05-29
 
+- Add frontend AI authoring and assisted-upgrade panels to the builder shell,
+  including AI job entry forms, upgrade counts, and expandable diff previews.
 - Add the core hybrid builder workspace with a searchable resource library,
   React Flow canvas, and side-panel manifest editor.
 - Scaffold the Next.js frontend with `/builder`, MUI providers, Redux builder

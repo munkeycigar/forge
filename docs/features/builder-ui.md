@@ -11,14 +11,18 @@ edit details in the side panel, and save layout changes as manifest metadata.
 ## Current Builder UI
 
 The `/builder` route renders the core hybrid workspace with a searchable
-resource library, React Flow agent canvas, and read-only side-panel manifest
-editor. The desktop grid keeps fixed library and editor columns around a
-flexible canvas; narrow screens stack the same regions with stable minimum
-heights.
+resource library, React Flow agent canvas, AI authoring panel, read-only
+side-panel manifest editor, and assisted-upgrade status panel. The desktop grid
+keeps a fixed library column and right-side work stack around a flexible canvas;
+narrow screens stack the same regions with stable minimum heights.
 
 The canvas uses saved manifest layout data when present and otherwise renders a
 non-empty fallback graph for the selected agent so the builder is usable before
 layout metadata exists.
+
+The right-side work stack keeps AI draft/expansion entry points above manifest
+editing and pin-upgrade status below it. Upgrade rows expose an explicit diff
+preview so outdated indicators stay visible without making the editor noisy.
 
 ## UX Rules
 
