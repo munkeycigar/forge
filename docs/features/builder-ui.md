@@ -31,6 +31,17 @@ membership (`/api/tenancy/context/`), not from the selected agent, so draft
 generation works on a fresh database before any agent exists. Upgrade rows are
 displayed when present in Redux state but are not fetched automatically yet.
 
+## In-app Help Page
+
+The `/guide` route provides a static "How to use Forge" page linked from the
+builder header. It condenses the getting-started guide into user-facing product
+concepts: Forge is a builder rather than a runtime, resources are immutable and
+versioned, agents pin exact versions, compilation produces a portable system
+prompt, AI authoring drafts need review, and assisted upgrades are explicit. The
+page also states the current UI limitations around create/edit flows, manifest
+save, pinning, compile preview, and upgrade apply actions so expectations match
+the implemented builder surface.
+
 ## UX Rules
 
 - Keep heavy text and JSON schema editing in the side panel.
@@ -43,6 +54,7 @@ displayed when present in Redux state but are not fetched automatically yet.
 ## Relevant Routes
 
 - `/builder`
+- `/guide`
 
 ## API Client
 

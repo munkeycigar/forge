@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-import { Box, Chip, LinearProgress, Stack, Typography } from "@mui/material";
+import React, { useEffect } from "react";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import { Box, Button, Chip, LinearProgress, Stack, Typography } from "@mui/material";
+import NextLink from "next/link";
 import { useDispatch, useSelector } from "react-redux";
 import AuthoringPanel from "@/components/ai/AuthoringPanel";
 import AgentCanvas from "@/components/canvas/AgentCanvas";
@@ -10,6 +12,67 @@ import ResourceLibrary from "@/components/library/ResourceLibrary";
 import UpgradePanel from "@/components/upgrades/UpgradePanel";
 import { loadBuilderData, selectNode } from "@/store/builderSlice";
 import type { AppDispatch, RootState } from "@/store/store";
+
+type ForgeShellHeaderProps = {
+  agentsCount: number;
+  error: string | null;
+  resourcesCount: number;
+  status: RootState["builder"]["status"];
+  upgradesCount: number;
+};
+
+export function ForgeShellHeader({ agentsCount, error, resourcesCount, status, upgradesCount }: ForgeShellHeaderProps) {
+  return (
+    <Box
+      component="header"
+      sx={{
+        alignItems: "center",
+        bgcolor: "background.paper",
+        borderBottom: "1px solid #dbe3ef",
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 1,
+        justifyContent: "space-between",
+        minHeight: 56,
+        px: 2,
+        py: 0.75
+      }}
+    >
+      <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
+        <Typography component="h1" variant="h1" noWrap>
+          Forge
+        </Typography>
+        <Chip color="secondary" label="Builder" size="small" variant="outlined" />
+      </Stack>
+      <Stack direction="row" spacing={1} sx={{ alignItems: "center", flexWrap: "wrap", justifyContent: "flex-end" }}>
+        <Button
+          component={NextLink}
+          href="/guide"
+          size="small"
+          startIcon={<HelpOutlineIcon fontSize="small" />}
+          sx={{ minWidth: 0 }}
+          variant="text"
+        >
+          Help
+        </Button>
+        <Chip label={`${resourcesCount} resources`} size="small" />
+        <Chip label={`${agentsCount} agents`} size="small" />
+        <Chip
+          color={upgradesCount ? "warning" : "default"}
+          label={`${upgradesCount} upgrades`}
+          size="small"
+          variant={upgradesCount ? "outlined" : "filled"}
+        />
+        <Chip
+          color={status === "failed" ? "error" : status === "loading" ? "primary" : "default"}
+          label={status === "failed" ? error ?? "failed" : status}
+          size="small"
+          sx={{ maxWidth: 220 }}
+        />
+      </Stack>
+    </Box>
+  );
+}
 
 export default function ForgeShell() {
   const dispatch = useDispatch<AppDispatch>();
@@ -33,44 +96,13 @@ export default function ForgeShell() {
         minHeight: "100vh"
       }}
     >
-      <Box
-        component="header"
-        sx={{
-          alignItems: "center",
-          bgcolor: "background.paper",
-          borderBottom: "1px solid #dbe3ef",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 1,
-          justifyContent: "space-between",
-          minHeight: 56,
-          px: 2,
-          py: 0.75
-        }}
-      >
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0 }}>
-          <Typography component="h1" variant="h1" noWrap>
-            Forge
-          </Typography>
-          <Chip color="secondary" label="Builder" size="small" variant="outlined" />
-        </Stack>
-        <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
-          <Chip label={`${resources.length} resources`} size="small" />
-          <Chip label={`${agents.length} agents`} size="small" />
-          <Chip
-            color={upgrades.length ? "warning" : "default"}
-            label={`${upgrades.length} upgrades`}
-            size="small"
-            variant={upgrades.length ? "outlined" : "filled"}
-          />
-          <Chip
-            color={status === "failed" ? "error" : status === "loading" ? "primary" : "default"}
-            label={status === "failed" ? error ?? "failed" : status}
-            size="small"
-            sx={{ maxWidth: 220 }}
-          />
-        </Stack>
-      </Box>
+      <ForgeShellHeader
+        agentsCount={agents.length}
+        error={error}
+        resourcesCount={resources.length}
+        status={status}
+        upgradesCount={upgrades.length}
+      />
 
       <Box aria-hidden="true" sx={{ minHeight: 4 }}>{status === "loading" ? <LinearProgress /> : null}</Box>
 

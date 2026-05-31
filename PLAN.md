@@ -502,3 +502,39 @@ version before committing.
 - Wiring resource pinning, manifest save, compile preview, upgrade fetch/apply
 - Onboarding UI / organization switcher (we pick the first membership's organization)
 - Backend changes (`/api/tenancy/context/` already exists)
+
+---
+
+# Plan - Add In-App How To Use Forge Help Page
+
+## Goal
+Add a static, unauthenticated "How to use Forge" in-app guide at `/guide` and link it from the builder header.
+
+## Checklist
+- [x] Write failing frontend tests for the guide page content and builder header guide link.
+- [x] Add the `/guide` App Router page with concise user-facing content aligned to `docs/guides/getting-started.md`.
+- [x] Add a visible Help/Guide link in the `ForgeShell` header using `next/link`.
+- [x] Run integration checks for related builder route and display gaps.
+- [x] Update `docs/features/builder-ui.md` and `docs/CHANGELOG.md`.
+- [x] Run `cd frontend && npm test`.
+- [x] Run `cd frontend && npm run build`.
+- [x] Append `HANDOFF.md` with files changed, docs updated, verification evidence, and next-agent notes.
+- [ ] Commit the completed slice.
+
+## Verification Notes
+
+- RED: `npx vitest run src/app/guide/page.test.tsx src/components/layout/ForgeShell.test.tsx`
+  failed because `frontend/src/app/guide/page.tsx` did not exist and
+  `ForgeShellHeader` was not exported.
+- GREEN: `npm test` passed with 5 test files and 7 tests.
+- Build: `npm run build` passed and generated `/guide` as static content.
+- Whitespace check: `git diff --check` passed.
+- Commit is blocked because Git cannot create `.git/index.lock`
+  (`Operation not permitted`). `.git/index.lock` is absent, and a direct
+  `touch .git/index.lock` fails the same way, so this is a Git metadata write
+  permission issue rather than a stale lock.
+
+## Out of scope
+- Wiring new create/edit flows, resource pinning, manifest save, compile preview, or upgrade apply UI.
+- Changing backend API routes, payloads, auth, errors, or webhooks.
+- Adding auth, onboarding, screenshots, or a public marketing landing page.

@@ -184,3 +184,15 @@ Linked from `docs/README.md` and added a CHANGELOG entry.
 - Browser confirmation was NOT possible from this environment (no app server / browser here). Please load `/builder` against the running stack and confirm: (1) the AI Authoring **Intent** field accepts typed text; (2) **Generate draft** enables once an org + intent are present on an empty database; (3) the React Flow canvas renders with no console errors. These are the only acceptance items not machine-verified here.
 - Gotcha: `git status` output and large parallel Bash batches were intermittently truncated/inconsistent in this environment — verify via single commands or redirect-to-file if you see odd results. During the task `docs/features/builder-ui.md` was transiently corrupted in its "API Client" section; I detected it via `git diff` vs HEAD, restored with `git checkout`, and re-applied the edit. The committed version is correct (re-confirm with `git show HEAD:docs/features/builder-ui.md`).
 - `frontend/node_modules/` is gitignored and was confirmed NOT staged.
+
+## Coding Agent — Add In-App How To Use Forge Help Page
+
+**Files changed:** `PLAN.md`, `HANDOFF.md`, `docs/CHANGELOG.md`, `docs/features/builder-ui.md`, `frontend/src/app/guide/page.tsx`, `frontend/src/app/guide/page.test.tsx`, `frontend/src/components/layout/ForgeShell.tsx`, `frontend/src/components/layout/ForgeShell.test.tsx`
+
+**Docs updated:** `docs/features/builder-ui.md`, `docs/CHANGELOG.md`
+
+**What was done:** Added a static `/guide` App Router page titled "How to use Forge" with concise user-facing guidance aligned to `docs/guides/getting-started.md`. Extracted a testable `ForgeShellHeader` and added a visible Help link to `/guide` next to the builder header count chips, plus a "Back to builder" link on the guide page.
+
+**Verification:** RED tests first: `npx vitest run src/app/guide/page.test.tsx src/components/layout/ForgeShell.test.tsx` failed because `./page` was missing and `ForgeShellHeader` was not exported. GREEN targeted tests passed after implementation. Full frontend verification passed with `npm test` (5 files, 7 tests) and `npm run build` (`/guide` prerendered as static content).
+
+**For next agent:** The page is static and does not call authenticated APIs. Browser smoke testing can still confirm the header link placement and page layout in a running app, but the route is included in the production build output. Commit is blocked in this workspace because Git cannot create `.git/index.lock` (`Operation not permitted`); the lock file is absent, and a direct `touch .git/index.lock` fails the same way.

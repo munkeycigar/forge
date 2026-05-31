@@ -2,6 +2,8 @@
 
 ## 2026-05-30
 
+- Add an in-app `/guide` help page linked from the builder header, covering
+  Forge concepts, AI authoring, assisted upgrades, and current UI limitations.
 - Fix the non-interactive Builder UI: install the declared `@xyflow/react`
   dependency with a committed `package-lock.json` so the `/builder` client bundle
   resolves React Flow and the page hydrates. AI authoring Intent/Instruction
