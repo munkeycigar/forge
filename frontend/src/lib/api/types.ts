@@ -74,11 +74,71 @@ export interface Agent {
   updatedAt: string;
 }
 
+export interface CompileArtifact {
+  target: string;
+  label: string;
+  filename: string;
+  content: string;
+}
+
 export interface CompileResponse {
   agentId: UUID;
   compiledPrompt: string;
   sourceVersionIds: UUID[];
+  artifacts: CompileArtifact[];
   compiledAt: string;
+}
+
+export interface ExportTargetInfo {
+  key: string;
+  label: string;
+  filename: string;
+  description: string;
+  family: "markdown_memory" | "rules" | "system_prompt";
+  supportsReference: boolean;
+}
+
+export interface ExportTargetsResponse {
+  targets: ExportTargetInfo[];
+  defaultTargets: string[];
+}
+
+export interface CompileRequest {
+  targets?: string[];
+  canonical?: string | null;
+  referenceMode?: boolean;
+}
+
+export interface AgentPinInput {
+  resourceVersionId: UUID;
+  sortOrder?: number;
+}
+
+export interface AgentInput {
+  organizationId?: UUID;
+  teamId?: UUID | null;
+  name: string;
+  role: string;
+  instructions: string;
+  pins?: AgentPinInput[];
+  canvas?: AgentCanvas;
+  compilationSettings?: Record<string, unknown>;
+}
+
+export interface ResourceCreateInput {
+  organization: UUID;
+  team?: UUID | null;
+  resource_type: ResourceType;
+  title: string;
+  description?: string;
+  body?: string;
+  schema?: Record<string, unknown>;
+}
+
+export interface ResourceVersionInput {
+  body?: string;
+  schema?: Record<string, unknown>;
+  change_summary?: string;
 }
 
 export interface UpgradeDiff {
