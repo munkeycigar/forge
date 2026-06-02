@@ -2,6 +2,9 @@
 
 ## 2026-06-02
 
+- Fix the right-side builder panel not scrolling: the active tab's container now
+  stretches into a bounded `minmax(0, 1fr)` grid row, so the Editor (and other
+  panels) scroll internally and long pinned-resource lists are fully reachable.
 - Fix data endpoints failing in the browser after the trailing-slash fix:
   browsers had cached the earlier permanent (308/301) API redirects and kept
   looping on them. API requests now use `cache: "no-store"` so cached redirects

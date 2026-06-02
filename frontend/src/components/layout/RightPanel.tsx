@@ -51,7 +51,17 @@ export default function RightPanel() {
         />
       </Tabs>
 
-      <Box sx={{ minHeight: 0, minWidth: 0, overflow: "hidden" }}>
+      <Box
+        sx={{
+          // Stretch the active panel into a bounded row (minmax(0, 1fr) lets it
+          // shrink below content size) so each panel's internal overflow scrolls.
+          display: "grid",
+          gridTemplateRows: "minmax(0, 1fr)",
+          minHeight: 0,
+          minWidth: 0,
+          overflow: "hidden"
+        }}
+      >
         {tab === "editor" ? <SidePanelEditor agent={selectedAgent} resources={resources} /> : null}
         {tab === "ai" ? <AuthoringPanel organizationId={organizationId} resources={resources} /> : null}
         {tab === "export" ? <ExportPanel agent={selectedAgent} /> : null}
