@@ -2,6 +2,10 @@
 
 ## 2026-06-02
 
+- Fix data endpoints failing in the browser after the trailing-slash fix:
+  browsers had cached the earlier permanent (308/301) API redirects and kept
+  looping on them. API requests now use `cache: "no-store"` so cached redirects
+  are bypassed and responses are always fresh.
 - Add builder authentication: a `/login` page and an auth guard that redirects
   unauthenticated visitors away from `/builder`. Backend `POST /api/auth/login/`,
   `POST /api/auth/logout/`, and `GET /api/auth/me/` establish a Django session;

@@ -24,6 +24,6 @@ describe("dependency-free API client checks", () => {
     await apiGet("agents");
 
     assert.equal(fetchMock.mock.calls[0].arguments[0], "/api/agents/");
-    assert.deepEqual(fetchMock.mock.calls[0].arguments[1], { credentials: "include" });
+    assert.deepEqual(fetchMock.mock.calls[0].arguments[1], { credentials: "include", cache: "no-store" });
   });
 });

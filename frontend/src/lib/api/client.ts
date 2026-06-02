@@ -57,7 +57,7 @@ async function parseJson<T>(response: Response, method: string, url: string): Pr
 
 export async function apiGet<T>(path: string): Promise<T> {
   const url = toApiUrl(path);
-  const response = await fetch(url, { credentials: "include" });
+  const response = await fetch(url, { credentials: "include", cache: "no-store" });
   return parseJson<T>(response, "GET", url);
 }
 
@@ -66,6 +66,7 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   const response = await fetch(url, {
     method: "POST",
     credentials: "include",
+    cache: "no-store",
     headers: writeHeaders(),
     body: JSON.stringify(body)
   });
@@ -77,6 +78,7 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
   const response = await fetch(url, {
     method: "PATCH",
     credentials: "include",
+    cache: "no-store",
     headers: writeHeaders(),
     body: JSON.stringify(body)
   });
@@ -135,7 +137,7 @@ export async function applyUpgrades(
 
 export async function fetchMe(): Promise<MeResponse | null> {
   const url = toApiUrl("auth/me");
-  const response = await fetch(url, { credentials: "include" });
+  const response = await fetch(url, { credentials: "include", cache: "no-store" });
   if (response.status === 401 || response.status === 403) {
     return null;
   }
@@ -147,6 +149,7 @@ export async function login(username: string, password: string): Promise<MeRespo
   const response = await fetch(url, {
     method: "POST",
     credentials: "include",
+    cache: "no-store",
     headers: writeHeaders(),
     body: JSON.stringify({ username, password })
   });
@@ -167,5 +170,5 @@ export async function login(username: string, password: string): Promise<MeRespo
 
 export async function logout(): Promise<void> {
   const url = toApiUrl("auth/logout");
-  await fetch(url, { method: "POST", credentials: "include", headers: writeHeaders() });
+  await fetch(url, { method: "POST", credentials: "include", cache: "no-store", headers: writeHeaders() });
 }

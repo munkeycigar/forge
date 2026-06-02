@@ -23,7 +23,8 @@ describe("API client URL handling", () => {
     await apiGet("agents");
 
     expect(fetchMock).toHaveBeenCalledWith("/api/agents/", {
-      credentials: "include"
+      credentials: "include",
+      cache: "no-store"
     });
   });
 });
