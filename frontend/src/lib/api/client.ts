@@ -8,6 +8,7 @@ import type {
   CompileRequest,
   CompileResponse,
   ExportTargetsResponse,
+  MeResponse,
   Resource,
   ResourceCreateInput,
   ResourceVersion,
@@ -18,6 +19,26 @@ import type {
 } from "./types";
 
 const API_BASE = (process.env.NEXT_PUBLIC_API_BASE ?? "").replace(/\/$/, "");
+
+function readCookie(name: string): string | null {
+  if (typeof document === "undefined") {
+    return null;
+  }
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = document.cookie.match(new RegExp(`(?:^|; )${escaped}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+// Django session auth enforces CSRF on writes; send the token from the cookie
+// the backend set on /api/auth/me/.
+function writeHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const csrfToken = readCookie("csrftoken");
+  if (csrfToken) {
+    headers["X-CSRFToken"] = csrfToken;
+  }
+  return headers;
+}
 
 export type ApiUrl = `${string}/api/${string}/`;
 
@@ -45,7 +66,7 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   const response = await fetch(url, {
     method: "POST",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: writeHeaders(),
     body: JSON.stringify(body)
   });
   return parseJson<T>(response, "POST", url);
@@ -56,7 +77,7 @@ export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
   const response = await fetch(url, {
     method: "PATCH",
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers: writeHeaders(),
     body: JSON.stringify(body)
   });
   return parseJson<T>(response, "PATCH", url);
@@ -110,4 +131,41 @@ export async function applyUpgrades(
   request: ApplyUpgradesRequest
 ): Promise<ApplyUpgradesResponse> {
   return apiPost<ApplyUpgradesResponse>(`agents/${id}/upgrades/apply`, request);
+}
+
+export async function fetchMe(): Promise<MeResponse | null> {
+  const url = toApiUrl("auth/me");
+  const response = await fetch(url, { credentials: "include" });
+  if (response.status === 401 || response.status === 403) {
+    return null;
+  }
+  return parseJson<MeResponse>(response, "GET", url);
+}
+
+export async function login(username: string, password: string): Promise<MeResponse> {
+  const url = toApiUrl("auth/login");
+  const response = await fetch(url, {
+    method: "POST",
+    credentials: "include",
+    headers: writeHeaders(),
+    body: JSON.stringify({ username, password })
+  });
+  if (!response.ok) {
+    let detail = "Login failed.";
+    try {
+      const data = (await response.json()) as { detail?: string };
+      if (typeof data.detail === "string") {
+        detail = data.detail;
+      }
+    } catch {
+      /* keep the default message */
+    }
+    throw new Error(detail);
+  }
+  return response.json() as Promise<MeResponse>;
+}
+
+export async function logout(): Promise<void> {
+  const url = toApiUrl("auth/logout");
+  await fetch(url, { method: "POST", credentials: "include", headers: writeHeaders() });
 }

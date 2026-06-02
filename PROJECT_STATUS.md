@@ -19,13 +19,16 @@ provides starter coding rulesets, skills, and template agents. Backend pytest
 (31) and frontend vitest (10) pass, and `next build` is green.
 
 ## Active Focus
-Authentication and onboarding UI (sign-in / sign-up / invites) per the
-2026-05-30 write-suite design spec — the main remaining gap.
+Session login is in: `/login`, an auth guard that redirects unauthenticated
+users, session endpoints with CSRF, and auto-org for membership-less users.
+Remaining onboarding work: sign-up and team invites, and the JWT/refresh-cookie
+approach from the 2026-05-30 spec (current auth is Django session-based).
 
 ## Next Action
-Implement JWT auth + invite screens, then gate `/builder`. To run locally:
-`python manage.py migrate && python manage.py seed_starter_library`, start the
-backend, then `npm run dev` in `frontend/`.
+Add sign-up + invite screens (and optionally migrate session auth to JWT). Run
+locally via Docker: `docker compose up --build -d`, then
+`docker compose exec backend python manage.py seed_starter_library`, and open
+http://localhost:52144/builder (sign in as forge / forge).
 
 ## Blockers
 - None for backend tests or the frontend build in this workspace. Backend tests

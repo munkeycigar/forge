@@ -102,5 +102,16 @@ CORS_ALLOWED_ORIGINS = [
 # origin, so cross-origin credentials must be allowed for writes to work in dev.
 CORS_ALLOW_CREDENTIALS = True
 
+# Origins the browser uses to reach the builder. Required so Django's CSRF check
+# accepts session-authenticated writes that arrive through the Next.js /api proxy.
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "CSRF_TRUSTED_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000,http://localhost:52144,http://127.0.0.1:52144",
+    ).split(",")
+    if origin.strip()
+]
+
 AI_CLI_COMMAND = shlex.split(os.getenv("AI_CLI_COMMAND", "echo {}"))
 AI_CLI_TIMEOUT_SECONDS = int(os.getenv("AI_CLI_TIMEOUT_SECONDS", "90"))

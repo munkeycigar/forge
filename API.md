@@ -13,8 +13,15 @@ use canonical trailing slashes.
 
 ## Authentication
 
-`GET /api/health/` is public. All other v1 API routes require an authenticated
-user through Django REST Framework session or basic authentication.
+`GET /api/health/` and the auth endpoints below are public. All other v1 API
+routes require an authenticated user through Django REST Framework session or
+basic authentication.
+
+Browser clients sign in via `POST /api/auth/login/`, which establishes a Django
+session. `GET /api/auth/me/` returns the current user (or `401`) and sets the
+CSRF cookie; session-authenticated writes must send the `X-CSRFToken` header
+read from that cookie. A logged-in user with no membership is given a personal
+organization on login so the builder always has an active organization.
 
 Tenant-owned responses must be scoped to the acting user's organization
 membership and optional team permissions. Cross-tenant reads, writes,
@@ -26,6 +33,9 @@ or mutation.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/health/` | Health check |
+| POST | `/api/auth/login/` | Sign in and start a session |
+| POST | `/api/auth/logout/` | End the session |
+| GET | `/api/auth/me/` | Current user + memberships; sets CSRF cookie |
 | GET | `/api/tenancy/context/` | Current user organization/team context |
 | GET/POST | `/api/library/resources/` | List or create resources |
 | GET | `/api/library/resources/{id}/` | Retrieve a resource |
@@ -56,6 +66,40 @@ Response `200`:
   "status": "ok"
 }
 ```
+
+### POST `/api/auth/login/`
+
+Validates credentials, starts a Django session, and ensures the user has at
+least one organization membership.
+
+Request:
+
+```json
+{ "username": "forge", "password": "forge" }
+```
+
+Response `200`:
+
+```json
+{
+  "user": { "id": 1, "username": "forge", "email": "forge@example.com" },
+  "memberships": [
+    { "id": "uuid", "organization": { "id": "uuid", "name": "Forge Demo", "slug": "forge-demo" }, "team": null, "role": "owner" }
+  ]
+}
+```
+
+Invalid credentials return `400` with `{ "detail": "Invalid username or password." }`.
+
+### GET `/api/auth/me/`
+
+Returns the current user and memberships, and sets the CSRF cookie. Responds
+`401` with `{ "detail": "Authentication required." }` when unauthenticated. The
+response body matches `POST /api/auth/login/`.
+
+### POST `/api/auth/logout/`
+
+Ends the session. Response `204` with no body.
 
 ### GET `/api/tenancy/context/`
 

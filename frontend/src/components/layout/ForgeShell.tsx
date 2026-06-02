@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+import LogoutIcon from "@mui/icons-material/Logout";
 import { Box, Button, Chip, LinearProgress, Stack, Typography } from "@mui/material";
 import NextLink from "next/link";
 import { useDispatch, useSelector } from "react-redux";
@@ -9,6 +10,7 @@ import AgentCanvas from "@/components/canvas/AgentCanvas";
 import AgentToolbar from "@/components/canvas/AgentToolbar";
 import RightPanel from "@/components/layout/RightPanel";
 import ResourceLibrary from "@/components/library/ResourceLibrary";
+import { logoutThunk } from "@/store/authSlice";
 import { loadBuilderData, selectNode } from "@/store/builderSlice";
 import type { AppDispatch, RootState } from "@/store/store";
 
@@ -18,9 +20,19 @@ type ForgeShellHeaderProps = {
   resourcesCount: number;
   status: RootState["builder"]["status"];
   upgradesCount: number;
+  username?: string | null;
+  onLogout?: () => void;
 };
 
-export function ForgeShellHeader({ agentsCount, error, resourcesCount, status, upgradesCount }: ForgeShellHeaderProps) {
+export function ForgeShellHeader({
+  agentsCount,
+  error,
+  resourcesCount,
+  status,
+  upgradesCount,
+  username,
+  onLogout
+}: ForgeShellHeaderProps) {
   return (
     <Box
       component="header"
@@ -68,6 +80,20 @@ export function ForgeShellHeader({ agentsCount, error, resourcesCount, status, u
           size="small"
           sx={{ maxWidth: 220 }}
         />
+        {username ? (
+          <>
+            <Chip label={username} size="small" variant="outlined" />
+            <Button
+              onClick={onLogout}
+              size="small"
+              startIcon={<LogoutIcon fontSize="small" />}
+              sx={{ minWidth: 0 }}
+              variant="text"
+            >
+              Sign out
+            </Button>
+          </>
+        ) : null}
       </Stack>
     </Box>
   );
@@ -78,6 +104,7 @@ export default function ForgeShell() {
   const { agents, error, resources, selectedAgentId, selectedNodeId, status, upgrades } = useSelector(
     (state: RootState) => state.builder
   );
+  const username = useSelector((state: RootState) => state.auth.user?.username ?? null);
   const selectedAgent = agents.find((agent) => agent.id === selectedAgentId) ?? agents[0] ?? null;
 
   useEffect(() => {
@@ -101,6 +128,8 @@ export default function ForgeShell() {
         resourcesCount={resources.length}
         status={status}
         upgradesCount={upgrades.length}
+        username={username}
+        onLogout={() => dispatch(logoutThunk())}
       />
 
       <Box aria-hidden="true" sx={{ minHeight: 4 }}>{status === "loading" ? <LinearProgress /> : null}</Box>

@@ -26,6 +26,17 @@ export interface TenancyContext {
   memberships: Membership[];
 }
 
+export interface CurrentUser {
+  id: number;
+  username: string;
+  email: string;
+}
+
+export interface MeResponse {
+  user: CurrentUser;
+  memberships: Membership[];
+}
+
 export interface ResourceVersion {
   id: UUID;
   version_number: number;

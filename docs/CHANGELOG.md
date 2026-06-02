@@ -2,6 +2,12 @@
 
 ## 2026-06-02
 
+- Add builder authentication: a `/login` page and an auth guard that redirects
+  unauthenticated visitors away from `/builder`. Backend `POST /api/auth/login/`,
+  `POST /api/auth/logout/`, and `GET /api/auth/me/` establish a Django session;
+  the client sends `X-CSRFToken` on writes. A logged-in user with no membership
+  is given a personal organization so the builder is never stuck with everything
+  disabled. Added a "Sign out" control to the builder header.
 - Add multi-target export: `POST /api/agents/{id}/compile/` now renders the
   manifest into downstream agent-config files (CLAUDE.md, AGENTS.md, Cursor,
   Windsurf, Gemini, Copilot) plus a portable system prompt, with an optional
