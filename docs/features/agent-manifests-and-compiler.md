@@ -13,11 +13,13 @@ so the builder can round-trip the user's structure.
 ## Compilation
 
 The compiler resolves pinned versions in deterministic order and returns a
-portable system prompt. It records a compiled prompt snapshot containing the
-prompt, source version IDs, and source manifest metadata. The compile API
-returns the agent ID, compiled prompt, source version IDs, and compile time;
-manifest snapshot metadata is persisted internally. Missing, deleted,
-inaccessible, or unauthorized pins return explicit errors.
+portable system prompt. It also renders the manifest into the selected downstream
+export targets (CLAUDE.md, AGENTS.md, Cursor, and so on — see
+`export-targets.md`). It records a compiled prompt snapshot containing the
+prompt, source version IDs, source manifest metadata, and the rendered artifacts.
+The compile API returns the agent ID, compiled prompt, source version IDs,
+per-target artifacts, and compile time. Missing, deleted, inaccessible, or
+unauthorized pins return explicit errors.
 
 ## User Workflow
 

@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-06-02
+
+- Add multi-target export: `POST /api/agents/{id}/compile/` now renders the
+  manifest into downstream agent-config files (CLAUDE.md, AGENTS.md, Cursor,
+  Windsurf, Gemini, Copilot) plus a portable system prompt, with an optional
+  single-source-of-truth mode where non-canonical files reference one canonical
+  file (e.g. AGENTS.md references CLAUDE.md). `GET /api/agents/export-targets/`
+  lists the catalog; rendered artifacts persist on the compiled snapshot.
+- Wire the builder write suite: create and version resources, create agents, edit
+  manifests, add/remove/reorder pins and Save, compile/export with copy and
+  download, save AI-generated drafts as real agents, and fetch/apply assisted
+  upgrades. The right column is now tabbed (Editor / AI / Export / Upgrades) and
+  the library has type filters and resource preview.
+- AI draft generation now injects the organization's existing resource catalog so
+  drafts reuse rulesets and skills via pins instead of reinventing prose.
+- Add the `seed_starter_library` management command: a starter catalog of coding
+  rulesets (DRY, SOLID, Redux Toolkit, Clean Code, TDD, Strict TypeScript,
+  Conventional Commits, Accessibility, Secure Coding), skills, an example tool,
+  and two template agents.
+- Allow cross-origin credentials so the builder's session-authenticated writes
+  work from the Next.js dev origin.
+
 ## 2026-05-30
 
 - Add an in-app `/guide` help page linked from the builder header, covering

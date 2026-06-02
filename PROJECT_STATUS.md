@@ -9,33 +9,34 @@ Forge is a visual builder for composing AI agents from reusable skills. Rather t
 The system runs on a structured manifest under the hood, which unlocks a two-way authoring loop. You can describe intent in plain language — "a software development agent that follows our coding standards and always writes tests" — and have an LLM generate a complete agent definition that renders directly onto the canvas, then refine any individual skill manually or ask the AI to expand it in a targeted pass. At runtime, an agent compiles down to a single system prompt (role + attached skill definitions + ruleset + tool schemas), making it portable to any orchestration layer. The result is a workflow where humans and AI collaborate on the same editable artifact: fast generation when you want a starting point, precise manual control when standards and consistency matter.
 
 ## Current State
-Forge has backend, frontend, and Docker Compose code in place, but the first
-end-to-end verified baseline is not established in this workspace. Django system
-checks run in an existing Python 3.12 environment, but database-backed backend
-commands need a reachable PostgreSQL service. Frontend tests run against the
-partial local dependency tree, but production builds need a complete npm install
-with `@xyflow/react`.
+The builder is now a working authoring surface. Users can create and version
+resources, create and edit agents, pin/reorder exact versions and save, generate
+and save AI drafts, fetch/apply assisted upgrades, and compile/export the
+manifest into multiple downstream agent-config files (CLAUDE.md, AGENTS.md,
+Cursor, Windsurf, Gemini, Copilot) plus a portable system prompt, with an
+optional single-source-of-truth reference mode. A `seed_starter_library` command
+provides starter coding rulesets, skills, and template agents. Backend pytest
+(31) and frontend vitest (10) pass, and `next build` is green.
 
 ## Active Focus
-Full-stack bring-up and baseline verification.
+Authentication and onboarding UI (sign-in / sign-up / invites) per the
+2026-05-30 write-suite design spec — the main remaining gap.
 
 ## Next Action
-Repair host-level execution blockers, then rerun the baseline commands:
-`python manage.py check`, `python manage.py makemigrations --check --dry-run`,
-`python manage.py migrate`, `python -m pytest`, `npm install`,
-`npm run build`, and `docker compose up --build`.
+Implement JWT auth + invite screens, then gate `/builder`. To run locally:
+`python manage.py migrate && python manage.py seed_starter_library`, start the
+backend, then `npm run dev` in `frontend/`.
 
 ## Blockers
-- Docker daemon socket access is denied from this workspace:
-  `/Users/leoreyes/.docker/run/docker.sock` returns `connect: operation not
-  permitted`.
-- Network/DNS access to package registries is denied from this workspace:
-  pip cannot resolve PyPI and npm cannot resolve `registry.npmjs.org`.
-- Git cannot write inside `.git/`; creating `.git/index.lock` fails with
-  `Operation not permitted`, so staging and committing are blocked.
+- None for backend tests or the frontend build in this workspace. Backend tests
+  run against PostgreSQL on `localhost:5432` (`postgres`/`postgres`) using the
+  Alfreds venv; Docker Compose was not exercised here.
 
 ## Decisions
-- _None._
+- Multi-target export renders from a structured manifest document, not the system
+  prompt text, so each target format evolves independently.
+- Full JWT auth/invite UI is deferred to its own slice; this work uses the
+  existing session auth plus a seeded session for local development.
 
 ## Links
 - _None._

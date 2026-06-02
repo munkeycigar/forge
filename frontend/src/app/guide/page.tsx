@@ -36,15 +36,15 @@ const concepts = [
     body: "Editing a resource creates a new immutable version. Existing agents keep their current pins."
   },
   {
-    title: "Portable compile output",
-    body: "Compiling resolves pinned versions into a deterministic, portable system prompt for your runtime."
+    title: "Export to any agent",
+    body: "Compile a manifest into the config file each AI agent reads — CLAUDE.md, AGENTS.md, .cursorrules, Gemini, Copilot — or a portable system prompt for any runtime."
   }
 ];
 
 const limitations = [
-  "Creating and editing resources is API-backed but not yet wired into the builder UI.",
-  "Manifest save, resource pinning, and compile preview are not yet interactive in the UI.",
-  "Upgrade rows can be displayed, but automatic fetch and apply actions are still follow-on UI work."
+  "Forge stores and compiles tool schemas but never executes agents or calls tools.",
+  "Sign-in, sign-up, and team-invite screens are still follow-on work; local development uses a seeded session.",
+  "Newer resource versions never change an agent until you apply the upgrade explicitly."
 ];
 
 export default function GuidePage() {
@@ -94,9 +94,9 @@ export default function GuidePage() {
               Compose an agent
             </Typography>
             <Typography color="text.secondary">
-              Start with a clear role and concise instructions, then attach the skill, ruleset, and tool-schema
-              versions the agent should use. Review the manifest in the builder side panel, keep pins intentional, and
-              compile when you need a portable system prompt.
+              Use <strong>New Agent</strong>, then give it a clear role and concise instructions in the Editor tab.
+              Add coding standards and skills from the library as pinned resources, reorder them, and Save. Seed a
+              starter library of rulesets like DRY, SOLID, and Redux Toolkit patterns to compose from immediately.
             </Typography>
           </Box>
 
@@ -105,9 +105,21 @@ export default function GuidePage() {
               AI authoring
             </Typography>
             <Typography color="text.secondary">
-              Use <strong>Generate draft</strong> to turn intent into a draft agent manifest, or expand a resource to
-              propose a richer next version. AI output is validated before it becomes a draft or immutable resource
-              version, and it still needs your review.
+              Use <strong>Generate draft</strong> to turn intent into a draft agent manifest that reuses your existing
+              resources, then <strong>Save as agent</strong> to make it real. Expand a resource to propose a richer next
+              version. AI output is validated before it becomes a draft or immutable resource version.
+            </Typography>
+          </Box>
+
+          <Box component="section">
+            <Typography component="h2" variant="h2" sx={{ mb: 1.5 }}>
+              Export to any agent
+            </Typography>
+            <Typography color="text.secondary">
+              In the Export tab, choose which AI agents the rules are for and compile. Forge produces each one&apos;s
+              config file — CLAUDE.md for Claude Code, AGENTS.md for Codex and ChatGPT, .cursorrules, .windsurfrules,
+              GEMINI.md, and Copilot instructions — plus a portable system prompt. Turn on single-source-of-truth to
+              keep one canonical file authoritative while the others just reference it, then copy or download each file.
             </Typography>
           </Box>
 

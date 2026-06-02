@@ -53,7 +53,8 @@ Forge is centered on tenant-owned, versioned resources.
 - Agent: structured manifest with role text, instructions, pinned resource
   versions, canvas layout metadata, and compilation settings.
 - AgentPin: exact reference from an agent to a resource version.
-- CompiledPromptSnapshot: persisted compiler output and source manifest metadata.
+- CompiledPromptSnapshot: persisted compiler output, source manifest metadata,
+  and the rendered per-target export artifacts.
 - AiAuthoringJob: tracked CLI-backed generation or expansion run.
 
 Skills, rulesets, and tools share one versioning lifecycle. Tool resources store
@@ -68,8 +69,10 @@ schema data only: name, description, and parameter JSON schema.
 5. Users assemble agents by pinning exact resource version IDs.
 6. The builder saves role text, instructions, pins, compilation settings, and
    canvas layout metadata as the agent manifest.
-7. The compiler resolves only pinned versions in deterministic order and returns
-   a portable system prompt.
+7. The compiler resolves only pinned versions in deterministic order, returns a
+   portable system prompt, and renders the selected downstream export targets
+   (CLAUDE.md, AGENTS.md, .cursorrules, and so on). An optional reference mode
+   keeps one canonical file authoritative while the others point to it.
 8. Upgrade flows compare pinned versions with newer versions, show diffs, and
    update agent pins only after explicit user action.
 9. AI authoring jobs call host-authenticated CLI providers, validate structured
@@ -77,11 +80,13 @@ schema data only: name, description, and parameter JSON schema.
 
 The implemented v1 slice includes the Django apps for tenancy, resources,
 agents/compiler, assisted upgrades, and AI authoring. The Next.js builder can
-load resources and agents, display a searchable library, render a React Flow
-canvas from saved layout or fallback graph data, inspect manifests, submit AI
-authoring requests, and display upgrade rows supplied by builder state. Direct
-manifest editing, pin drag-and-drop, upgrade fetch/apply wiring, and dedicated
-onboarding flows are follow-on work.
+load resources and agents, browse a filterable library, create and version
+resources, create agents, edit manifests and pin/reorder exact resource
+versions, compile and export downstream artifacts (CLAUDE.md, AGENTS.md, Cursor,
+Windsurf, Gemini, Copilot, and a portable system prompt), save AI-generated
+drafts, and fetch/apply assisted upgrades. A `seed_starter_library` management
+command provides a starter catalog of coding rulesets, skills, and template
+agents. Authentication and team-invite UI remain follow-on work.
 
 ## Auth & Permissions
 
@@ -118,6 +123,9 @@ role-specific `CLAUDE.*.md` file for their responsibility before changing code.
   versions.
 - AI subprocess calls from Django must use `start_new_session=True`.
 - Forge stores and compiles tool schemas; it does not execute tools.
+- Export targets render from a structured manifest document, not from the system
+  prompt text, so each target's format can evolve independently. The system
+  prompt format stays owned by the compiler.
 - Every code-changing task updates `docs/` and `docs/CHANGELOG.md`.
 
 ## Known Tradeoffs
@@ -132,6 +140,9 @@ role-specific `CLAUDE.*.md` file for their responsibility before changing code.
 ## Open Questions
 
 - Dedicated onboarding and test credential flows are deferred until auth UI lands.
+  Local development uses the `seed_starter_library` command to create a session
+  user, organization, and starter catalog.
 - Rate-limit values and production deployment details are still deferred.
-- Builder write flows for resource creation, pinning, manifest save, compile
-  preview, and upgrade application are not wired in the current frontend slice.
+- The export-target registry currently covers Claude, Codex/ChatGPT, Cursor,
+  Windsurf, Gemini, Copilot, and a portable system prompt; new targets are added
+  in `agents/services/export_targets.py`.
