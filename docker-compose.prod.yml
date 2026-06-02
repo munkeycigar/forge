@@ -1,0 +1,92 @@
+# Production stack for Forge behind a TLS-terminating proxy (e.g. a Cloudflare
+# Tunnel). The frontend is the single public entry point on 127.0.0.1:9800 and
+# proxies /api to the internal backend.
+#
+#   cp .envs/.prod.env.example .envs/.prod.env     # then fill in the secrets
+#   docker compose -f docker-compose.prod.yml --env-file .envs/.prod.env up -d --build
+#
+# Point your Cloudflare Tunnel ingress at:  forge.leorey.es -> http://localhost:9800
+name: forge-prod
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-forge}
+      POSTGRES_USER: ${POSTGRES_USER:-forge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the env file}
+    volumes:
+      - forge_prod_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+    command: >
+      sh -c "python manage.py migrate &&
+      python manage.py bootstrap_user &&
+      python manage.py runserver --insecure 0.0.0.0:8000"
+    environment:
+      DJANGO_DEBUG: "false"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set DJANGO_SECRET_KEY in the env file}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-forge.leorey.es,localhost,127.0.0.1,backend}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-https://forge.leorey.es}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://forge.leorey.es}
+      # Behind Cloudflare's HTTPS: trust the forwarded scheme and mark cookies Secure.
+      DJANGO_SECURE_PROXY_SSL_HEADER: "true"
+      DJANGO_SECURE_COOKIES: "true"
+      POSTGRES_DB: ${POSTGRES_DB:-forge}
+      POSTGRES_USER: ${POSTGRES_USER:-forge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the env file}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      # Production login, provisioned by `bootstrap_user` on start (see env file).
+      FORGE_ADMIN_USERNAME: ${FORGE_ADMIN_USERNAME:?set FORGE_ADMIN_USERNAME in the env file}
+      FORGE_ADMIN_PASSWORD: ${FORGE_ADMIN_PASSWORD:?set FORGE_ADMIN_PASSWORD in the env file}
+      FORGE_ADMIN_EMAIL: ${FORGE_ADMIN_EMAIL:-}
+      FORGE_ADMIN_ORG: ${FORGE_ADMIN_ORG:-Forge}
+      FORGE_ADMIN_SUPERUSER: ${FORGE_ADMIN_SUPERUSER:-true}
+      FORGE_SEED_STARTER: ${FORGE_SEED_STARTER:-true}
+      AI_CLI_COMMAND: ${AI_CLI_COMMAND:-echo {}}
+      AI_CLI_TIMEOUT_SECONDS: ${AI_CLI_TIMEOUT_SECONDS:-90}
+    ports:
+      # Local-only access for the operator (Django admin / API). Not public.
+      - "127.0.0.1:9801:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health/', timeout=5)\"",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    environment:
+      NODE_ENV: production
+      BACKEND_API_BASE: http://backend:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      # The single public entry point. Aim the Cloudflare Tunnel here.
+      - "127.0.0.1:9800:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  forge_prod_pgdata:

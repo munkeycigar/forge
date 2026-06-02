@@ -15,3 +15,9 @@ frontend/.next/
 frontend/out/
 frontend/coverage/
 frontend/*.tsbuildinfo
+
+# Environment files — never commit real secrets (keep only the *.example templates)
+.env
+.env.*
+!.env.example
+.envs/*.env

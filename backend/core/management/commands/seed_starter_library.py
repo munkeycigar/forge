@@ -9,8 +9,9 @@ Usage:
     python manage.py seed_starter_library --user dev --org "My Team"
 """
 
+from django.conf import settings
 from django.contrib.auth.models import User
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils.text import slugify
 
@@ -191,9 +192,20 @@ class Command(BaseCommand):
         parser.add_argument("--password", default="forge", help="Password for a newly created user.")
         parser.add_argument("--email", default="forge@example.com", help="Email for a new user.")
         parser.add_argument("--org", default="Forge Demo", help="Organization name to seed into.")
+        parser.add_argument(
+            "--allow-prod",
+            action="store_true",
+            help="Allow seeding when DEBUG is False (used by bootstrap_user).",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
+        if not settings.DEBUG and not options["allow_prod"]:
+            raise CommandError(
+                "Refusing to seed the dev starter library with DEBUG off. Use "
+                "'bootstrap_user' to provision the production admin, or pass "
+                "--allow-prod with explicit --user/--org."
+            )
         user = self._ensure_user(options["user"], options["email"], options["password"])
         organization = self._ensure_org(options["org"])
         Membership.objects.get_or_create(

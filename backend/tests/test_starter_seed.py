@@ -14,7 +14,7 @@ from library.services import create_resource_with_version
 
 @pytest.mark.django_db
 def test_seed_starter_library_is_idempotent_and_creates_template_agents():
-    call_command("seed_starter_library", "--user", "seeduser", "--org", "Seed Org")
+    call_command("seed_starter_library", "--user", "seeduser", "--org", "Seed Org", "--allow-prod")
 
     organization = Organization.objects.get(name="Seed Org")
     user = User.objects.get(username="seeduser")
@@ -37,7 +37,7 @@ def test_seed_starter_library_is_idempotent_and_creates_template_agents():
     agent_count = Agent.objects.filter(organization=organization).count()
 
     # Second run reuses everything rather than duplicating it.
-    call_command("seed_starter_library", "--user", "seeduser", "--org", "Seed Org")
+    call_command("seed_starter_library", "--user", "seeduser", "--org", "Seed Org", "--allow-prod")
     assert Resource.objects.filter(organization=organization).count() == resource_count
     assert Agent.objects.filter(organization=organization).count() == agent_count
 

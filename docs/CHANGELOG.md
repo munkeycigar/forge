@@ -2,6 +2,13 @@
 
 ## 2026-06-02
 
+- Add production deployment: `docker-compose.prod.yml` (single public entry on
+  `127.0.0.1:9800` behind a Cloudflare Tunnel), a `bootstrap_user` management
+  command that provisions the prod login from env vars, env-gated secure cookies
+  and proxy SSL header, a prod frontend image, a `.envs/.prod.env.example`
+  template, and `docs/guides/deployment.md`. The dev `forge / forge` account is
+  now local-only: the login-page hint is hidden in production builds and the
+  starter seed refuses to run with `DEBUG` off (use `bootstrap_user` instead).
 - Fix the right-side builder panel not scrolling: the active tab's container now
   stretches into a bounded `minmax(0, 1fr)` grid row, so the Editor (and other
   panels) scroll internally and long pinned-resource lists are fully reachable.

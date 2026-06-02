@@ -1,0 +1,20 @@
+# Production image for the Forge Next.js frontend.
+# The app is built at image-build time so container restarts are fast and the
+# bundle runs in production mode (NODE_ENV=production), which hides the local-dev
+# login hint.
+
+FROM node:20-slim
+
+ENV NEXT_TELEMETRY_DISABLED=1
+
+WORKDIR /app
+
+COPY package.json ./
+RUN npm install
+
+COPY . .
+RUN npm run build
+
+EXPOSE 3000
+
+CMD ["npm", "run", "start"]

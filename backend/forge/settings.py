@@ -113,5 +113,15 @@ CSRF_TRUSTED_ORIGINS = [
     if origin.strip()
 ]
 
+# Production hardening, enabled via env when running behind a TLS-terminating
+# proxy such as a Cloudflare Tunnel. Defaults keep local HTTP development working.
+if os.getenv("DJANGO_SECURE_PROXY_SSL_HEADER", "false").lower() == "true":
+    # Trust the proxy's forwarded scheme so Django knows the public request is HTTPS.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+_SECURE_COOKIES = os.getenv("DJANGO_SECURE_COOKIES", "false").lower() == "true"
+SESSION_COOKIE_SECURE = _SECURE_COOKIES
+CSRF_COOKIE_SECURE = _SECURE_COOKIES
+
 AI_CLI_COMMAND = shlex.split(os.getenv("AI_CLI_COMMAND", "echo {}"))
 AI_CLI_TIMEOUT_SECONDS = int(os.getenv("AI_CLI_TIMEOUT_SECONDS", "90"))

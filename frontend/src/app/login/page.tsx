@@ -93,10 +93,12 @@ export default function LoginPage() {
               </Stack>
             </Box>
 
-            <Typography color="text.secondary" variant="caption">
-              Local dev: the seeded account is <strong>forge</strong> / <strong>forge</strong> (run
-              <code> seed_starter_library</code>).
-            </Typography>
+            {process.env.NODE_ENV !== "production" ? (
+              <Typography color="text.secondary" variant="caption">
+                Local dev: the seeded account is <strong>forge</strong> / <strong>forge</strong> (run
+                <code> seed_starter_library</code>).
+              </Typography>
+            ) : null}
           </Stack>
         </Paper>
       </Container>
