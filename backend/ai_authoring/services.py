@@ -3,6 +3,7 @@
 from ai_authoring.models import AiAuthoringJob
 from ai_authoring.providers import CliProvider, CliProviderError
 from core.permissions import user_can_access_org
+from library.models import Resource
 from library.services import create_resource_version
 
 
@@ -35,7 +36,8 @@ def run_generate_agent_job(
     job.save(update_fields=["status", "updated_at"])
 
     try:
-        result = provider.run_json_prompt(prompt=_generate_agent_prompt(intent))
+        catalog = _organization_resource_catalog(organization)
+        result = provider.run_json_prompt(prompt=_generate_agent_prompt(intent, catalog))
         _validate_generate_agent_output(result)
     except (CliProviderError, AiAuthoringOutputError) as exc:
         _mark_failed(job, exc)
@@ -115,6 +117,9 @@ def _validate_generate_agent_output(output: dict) -> None:
     resources = output.get("resources", [])
     if not isinstance(resources, list):
         raise AiAuthoringOutputError("AI provider output field resources must be a list.")
+    pins = output.get("pins", [])
+    if not isinstance(pins, list):
+        raise AiAuthoringOutputError("AI provider output field pins must be a list.")
 
 
 def _validate_expand_resource_output(output: dict) -> tuple[str, dict, str]:
@@ -136,11 +141,33 @@ def _validate_expand_resource_output(output: dict) -> tuple[str, dict, str]:
     return body, schema, change_summary
 
 
-def _generate_agent_prompt(intent: str) -> str:
+def _organization_resource_catalog(organization) -> list[str]:
+    """Human-readable catalog of an org's existing resources for prompt context."""
+
+    lines = []
+    for resource in Resource.objects.filter(organization=organization).order_by(
+        "resource_type", "title"
+    ):
+        summary = resource.description.strip().splitlines()[0] if resource.description.strip() else ""
+        entry = f"- [{resource.resource_type}] {resource.title}"
+        if summary:
+            entry += f": {summary}"
+        lines.append(entry)
+    return lines
+
+
+def _generate_agent_prompt(intent: str, catalog: list[str]) -> str:
+    catalog_block = "\n".join(catalog) if catalog else "(none yet)"
     return (
-        "Return JSON for a Forge draft agent with string keys title, role, "
-        "instructions; list key resources; and object key canvasLayout. "
-        "Do not include markdown fences.\n\n"
+        "Return JSON for a Forge draft agent with string keys title, role, and "
+        "instructions; array key pins of EXACT existing resource titles (chosen "
+        "from the catalog below) to reuse; array key resources of NEW resources "
+        "to create, each an object with string keys type (skill, ruleset, or "
+        "tool), title, and body; and object key canvasLayout. Prefer reusing "
+        "existing resources through pins; only add to resources when a needed "
+        "standard or skill is missing from the catalog. Do not include markdown "
+        "fences.\n\n"
+        f"Existing resources catalog:\n{catalog_block}\n\n"
         f"User intent:\n{intent}"
     )
 
