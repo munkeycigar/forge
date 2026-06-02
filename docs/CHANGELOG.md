@@ -21,6 +21,11 @@
   and two template agents.
 - Allow cross-origin credentials so the builder's session-authenticated writes
   work from the Next.js dev origin.
+- Fix the Docker dev proxy: align Next with Django's trailing-slash routes
+  (`trailingSlash: true` plus a trailing slash on the `/api/*` rewrite
+  destination) so API calls no longer bounce between Next's 308 and Django's 301
+  APPEND_SLASH redirects. Verified end-to-end in `docker compose` (list agents,
+  compile/export) via the proxy.
 
 ## 2026-05-30
 
