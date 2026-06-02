@@ -5,11 +5,10 @@ import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 import { Box, Button, Chip, LinearProgress, Stack, Typography } from "@mui/material";
 import NextLink from "next/link";
 import { useDispatch, useSelector } from "react-redux";
-import AuthoringPanel from "@/components/ai/AuthoringPanel";
 import AgentCanvas from "@/components/canvas/AgentCanvas";
-import SidePanelEditor from "@/components/editor/SidePanelEditor";
+import AgentToolbar from "@/components/canvas/AgentToolbar";
+import RightPanel from "@/components/layout/RightPanel";
 import ResourceLibrary from "@/components/library/ResourceLibrary";
-import UpgradePanel from "@/components/upgrades/UpgradePanel";
 import { loadBuilderData, selectNode } from "@/store/builderSlice";
 import type { AppDispatch, RootState } from "@/store/store";
 
@@ -76,7 +75,7 @@ export function ForgeShellHeader({ agentsCount, error, resourcesCount, status, u
 
 export default function ForgeShell() {
   const dispatch = useDispatch<AppDispatch>();
-  const { agents, error, organizationId, resources, selectedAgentId, selectedNodeId, status, upgrades } = useSelector(
+  const { agents, error, resources, selectedAgentId, selectedNodeId, status, upgrades } = useSelector(
     (state: RootState) => state.builder
   );
   const selectedAgent = agents.find((agent) => agent.id === selectedAgentId) ?? agents[0] ?? null;
@@ -117,24 +116,23 @@ export default function ForgeShell() {
         }}
       >
         <ResourceLibrary resources={resources} />
-        <AgentCanvas
-          agent={selectedAgent}
-          selectedNodeId={selectedNodeId}
-          onSelectNode={(nodeId) => dispatch(selectNode(nodeId))}
-        />
         <Box
           sx={{
             display: "grid",
-            gridTemplateRows: "auto minmax(0, 1fr) auto",
+            gridTemplateRows: "auto minmax(0, 1fr)",
             minHeight: 0,
             minWidth: 0,
             overflow: "hidden"
           }}
         >
-          <AuthoringPanel organizationId={organizationId} resources={resources} />
-          <SidePanelEditor agent={selectedAgent} resources={resources} selectedNodeId={selectedNodeId} />
-          <UpgradePanel upgrades={upgrades} />
+          <AgentToolbar />
+          <AgentCanvas
+            agent={selectedAgent}
+            selectedNodeId={selectedNodeId}
+            onSelectNode={(nodeId) => dispatch(selectNode(nodeId))}
+          />
         </Box>
+        <RightPanel />
       </Box>
     </Box>
   );

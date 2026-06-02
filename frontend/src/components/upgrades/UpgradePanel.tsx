@@ -3,9 +3,11 @@
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import {
   Box,
+  Button,
   Chip,
   Collapse,
   Divider,
@@ -15,7 +17,10 @@ import {
   Typography
 } from "@mui/material";
 import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { applyUpgradesThunk, fetchUpgradesThunk } from "@/store/builderSlice";
 import type { ResourceType, UpgradeRow, UUID } from "@/lib/api/types";
+import type { AppDispatch } from "@/store/store";
 
 const resourceTypeLabels: Record<ResourceType, string> = {
   skill: "Skill",
@@ -23,22 +28,46 @@ const resourceTypeLabels: Record<ResourceType, string> = {
   tool: "Tool"
 };
 
-export default function UpgradePanel({ upgrades }: { upgrades: UpgradeRow[] }) {
+export default function UpgradePanel({ agentId, upgrades }: { agentId: UUID | null; upgrades: UpgradeRow[] }) {
+  const dispatch = useDispatch<AppDispatch>();
   const [expandedPinId, setExpandedPinId] = useState<UUID | null>(null);
+  const [busy, setBusy] = useState(false);
   const hasUpgrades = upgrades.length > 0;
+
+  async function checkForUpgrades() {
+    if (!agentId) {
+      return;
+    }
+    setBusy(true);
+    try {
+      await dispatch(fetchUpgradesThunk(agentId)).unwrap();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function applyUpgrade(rows: UpgradeRow[]) {
+    if (!agentId || !rows.length) {
+      return;
+    }
+    setBusy(true);
+    try {
+      await dispatch(
+        applyUpgradesThunk({
+          agentId,
+          upgrades: rows.map((row) => ({ pinId: row.pinId, targetVersionId: row.latestVersionId }))
+        })
+      ).unwrap();
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <Box
       component="section"
       aria-label="Upgrade status"
-      sx={{
-        bgcolor: "background.paper",
-        borderLeft: { lg: "1px solid #dbe3ef" },
-        borderTop: "1px solid #dbe3ef",
-        minHeight: 0,
-        minWidth: 0,
-        p: 2
-      }}
+      sx={{ bgcolor: "background.paper", minHeight: 0, minWidth: 0, overflow: "auto", p: 2 }}
     >
       <Stack direction="row" spacing={1} sx={{ alignItems: "center", minHeight: 28 }}>
         <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -53,9 +82,29 @@ export default function UpgradePanel({ upgrades }: { upgrades: UpgradeRow[] }) {
           size="small"
           variant="outlined"
         />
+        <Tooltip title="Check for upgrades">
+          <span>
+            <IconButton aria-label="Check for upgrades" disabled={!agentId || busy} onClick={checkForUpgrades} size="small">
+              <RefreshIcon fontSize="small" />
+            </IconButton>
+          </span>
+        </Tooltip>
       </Stack>
 
       <Divider sx={{ my: 1.5 }} />
+
+      {hasUpgrades ? (
+        <Button
+          disabled={busy}
+          fullWidth
+          onClick={() => applyUpgrade(upgrades)}
+          size="small"
+          sx={{ mb: 1.5 }}
+          variant="contained"
+        >
+          Upgrade all to latest
+        </Button>
+      ) : null}
 
       {hasUpgrades ? (
         <Stack spacing={1}>
@@ -97,6 +146,9 @@ export default function UpgradePanel({ upgrades }: { upgrades: UpgradeRow[] }) {
                       {isExpanded ? <ExpandMoreIcon fontSize="small" /> : <CompareArrowsIcon fontSize="small" />}
                     </IconButton>
                   </Tooltip>
+                  <Button disabled={busy} onClick={() => applyUpgrade([upgrade])} size="small" variant="outlined">
+                    Upgrade
+                  </Button>
                 </Stack>
 
                 <Typography color="text.secondary" sx={{ display: "block", mt: 1 }} variant="caption">
