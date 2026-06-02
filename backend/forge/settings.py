@@ -98,6 +98,9 @@ CORS_ALLOWED_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+# The builder sends credentialed (session-cookie) requests from the Next.js
+# origin, so cross-origin credentials must be allowed for writes to work in dev.
+CORS_ALLOW_CREDENTIALS = True
 
 AI_CLI_COMMAND = shlex.split(os.getenv("AI_CLI_COMMAND", "echo {}"))
 AI_CLI_TIMEOUT_SECONDS = int(os.getenv("AI_CLI_TIMEOUT_SECONDS", "90"))

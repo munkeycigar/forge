@@ -130,11 +130,12 @@ class CompiledPromptSnapshotSerializer(serializers.ModelSerializer):
     agentId = serializers.UUIDField(source="agent_id", read_only=True)
     compiledPrompt = serializers.CharField(source="compiled_prompt", read_only=True)
     sourceVersionIds = serializers.JSONField(source="source_version_ids", read_only=True)
+    artifacts = serializers.JSONField(read_only=True)
     compiledAt = serializers.DateTimeField(source="created_at", read_only=True)
 
     class Meta:
         model = CompiledPromptSnapshot
-        fields = ["agentId", "compiledPrompt", "sourceVersionIds", "compiledAt"]
+        fields = ["agentId", "compiledPrompt", "sourceVersionIds", "artifacts", "compiledAt"]
 
 
 class UpgradePreviewSerializer(serializers.Serializer):

@@ -17,8 +17,9 @@ from agents.serializers import (
 from agents.services.compiler import (
     CompileManifestError,
     CompilePermissionError,
-    compile_agent_prompt,
+    compile_agent_export,
 )
+from agents.services.export_targets import DEFAULT_TARGETS, list_export_targets
 from agents.services.upgrades import (
     UpgradeConflictError,
     UpgradePermissionError,
@@ -56,11 +57,24 @@ class AgentViewSet(
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
+    @action(detail=False, methods=["get"], url_path="export-targets")
+    def export_targets(self, request):
+        """Static catalog of downstream export targets for the builder UI."""
+
+        return Response({"targets": list_export_targets(), "defaultTargets": list(DEFAULT_TARGETS)})
+
     @action(detail=True, methods=["post"])
     def compile(self, request, pk=None):
         agent = self.get_object()
+        target_keys, canonical, reference_mode = self._resolve_export_settings(agent, request.data)
         try:
-            result = compile_agent_prompt(agent=agent, actor=request.user)
+            result = compile_agent_export(
+                agent=agent,
+                actor=request.user,
+                target_keys=target_keys,
+                canonical=canonical,
+                reference_mode=reference_mode,
+            )
         except CompilePermissionError as exc:
             raise PermissionDenied(str(exc)) from exc
         except CompileManifestError as exc:
@@ -72,9 +86,31 @@ class AgentViewSet(
             compiled_prompt=result.prompt,
             source_version_ids=[str(version_id) for version_id in result.source_version_ids],
             manifest_snapshot=result.manifest_snapshot,
+            artifacts=result.artifacts,
         )
         serializer = CompiledPromptSnapshotSerializer(snapshot)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+    @staticmethod
+    def _resolve_export_settings(agent, data):
+        """Resolve export targets from the request, falling back to saved settings."""
+
+        saved = {}
+        if isinstance(agent.compilation_settings, dict):
+            saved = agent.compilation_settings.get("export", {}) or {}
+
+        targets = data.get("targets")
+        if targets is None:
+            targets = saved.get("targets") or list(DEFAULT_TARGETS)
+        if not isinstance(targets, list) or not all(isinstance(item, str) for item in targets):
+            raise ValidationError({"targets": "Must be a list of export target keys."})
+
+        canonical = data.get("canonical", saved.get("canonical"))
+        if canonical is not None and not isinstance(canonical, str):
+            raise ValidationError({"canonical": "Must be an export target key string."})
+
+        reference_mode = data.get("referenceMode", saved.get("referenceMode", False))
+        return targets, canonical, bool(reference_mode)
 
     @action(detail=True, methods=["get"])
     def upgrades(self, request, pk=None):

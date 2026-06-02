@@ -69,6 +69,7 @@ class CompiledPromptSnapshot(TimeStampedModel):
     compiled_prompt = models.TextField()
     source_version_ids = models.JSONField(default=list)
     manifest_snapshot = models.JSONField(default=dict)
+    artifacts = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["-created_at"]

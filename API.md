@@ -32,7 +32,8 @@ or mutation.
 | GET/POST | `/api/library/resources/{id}/versions/` | List or create resource versions |
 | GET/POST | `/api/agents/` | List or create agents |
 | GET/PATCH | `/api/agents/{id}/` | Retrieve or update an agent manifest |
-| POST | `/api/agents/{id}/compile/` | Compile a pinned manifest |
+| GET | `/api/agents/export-targets/` | List supported downstream export targets |
+| POST | `/api/agents/{id}/compile/` | Compile a pinned manifest into export artifacts |
 | GET | `/api/agents/{id}/upgrades/` | List outdated pinned references |
 | POST | `/api/agents/{id}/upgrades/apply/` | Apply selected pin upgrades |
 | POST | `/api/ai/generate-agent/` | Start draft-agent generation |
@@ -345,17 +346,64 @@ Request:
 
 Response `200`: the updated agent object.
 
-### POST `/api/agents/{id}/compile/`
+### GET `/api/agents/export-targets/`
 
-Compiles the agent using pinned resource versions. The backend persists a
-compiled prompt snapshot with the source manifest metadata; the API response
-returns the portable prompt and source version IDs.
+Lists the downstream agent-config formats a manifest can be exported to. The
+builder uses this catalog to render export options.
 
-Request:
+Response `200`:
 
 ```json
-{}
+{
+  "targets": [
+    {
+      "key": "claude",
+      "label": "Claude Code (CLAUDE.md)",
+      "filename": "CLAUDE.md",
+      "description": "Memory file read by Claude Code and claude.ai.",
+      "family": "markdown_memory",
+      "supportsReference": true
+    },
+    {
+      "key": "agents",
+      "label": "Codex & ChatGPT (AGENTS.md)",
+      "filename": "AGENTS.md",
+      "description": "Open AGENTS.md convention used by Codex, ChatGPT, and many others.",
+      "family": "markdown_memory",
+      "supportsReference": true
+    }
+  ],
+  "defaultTargets": ["claude", "agents"]
+}
 ```
+
+Targets also include `cursor` (`.cursorrules`), `windsurf` (`.windsurfrules`),
+`gemini` (`GEMINI.md`), `copilot` (`.github/copilot-instructions.md`), and
+`system` (a portable system prompt). `family` is one of `markdown_memory`,
+`rules`, or `system_prompt`.
+
+### POST `/api/agents/{id}/compile/`
+
+Compiles the agent using pinned resource versions and renders the selected
+downstream export targets. The backend persists a compiled prompt snapshot with
+the source manifest metadata and the rendered artifacts; the API response
+returns the portable prompt, source version IDs, and per-target artifacts.
+
+Request (all fields optional; falls back to `compilationSettings.export`, then
+to the default targets):
+
+```json
+{
+  "targets": ["claude", "agents", "system"],
+  "canonical": "claude",
+  "referenceMode": true
+}
+```
+
+`targets` is a list of export target keys. When `referenceMode` is `true` and
+`canonical` names one of the selected file targets, the non-canonical files are
+emitted as short pointers that defer to the canonical file (e.g. `AGENTS.md`
+references `CLAUDE.md`) instead of duplicating its content.
 
 Response `201`:
 
@@ -364,9 +412,27 @@ Response `201`:
   "agentId": "uuid",
   "compiledPrompt": "# Agent\nName: Review Agent\n\n# Role\nYou review code.\n",
   "sourceVersionIds": ["uuid"],
+  "artifacts": [
+    {
+      "target": "claude",
+      "label": "Claude Code (CLAUDE.md)",
+      "filename": "CLAUDE.md",
+      "content": "# Review Agent\n\n## Role\nYou review code.\n"
+    },
+    {
+      "target": "agents",
+      "label": "Codex & ChatGPT (AGENTS.md)",
+      "filename": "AGENTS.md",
+      "content": "# Review Agent\n\nThis project's AI agent guidance is maintained in `CLAUDE.md`.\n"
+    }
+  ],
   "compiledAt": "2026-05-29T00:00:00Z"
 }
 ```
+
+`compiledPrompt` is always the portable system prompt regardless of selected
+targets. `artifacts` contains one `{target, label, filename, content}` entry per
+selected export target.
 
 ### GET `/api/agents/{id}/upgrades/`
 
